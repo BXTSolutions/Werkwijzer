@@ -17,6 +17,7 @@ import {
   type WorkshopActionState,
 } from "@/app/(admin)/workshops/actions";
 import { DeleteWorkshopButton } from "./delete-workshop-button";
+import { WorkshopEditDialog } from "./workshop-edit-dialog";
 import { WorkshopStatusBadges } from "./status-badges";
 import {
   WORKSHOP_STATUS_LABEL,
@@ -325,13 +326,16 @@ export function WorkshopDetail({
 }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-      <div className="flex flex-col gap-1 lg:col-span-2">
-        <h2 className="text-2xl font-bold tracking-tight">{workshop.name}</h2>
-        <p className="text-sm text-muted-foreground">
-          {workshop.dateLabel}
-          {formatWorkshopTime(workshop.startTime, workshop.endTime) &&
-            ` · ${formatWorkshopTime(workshop.startTime, workshop.endTime)}`}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3 lg:col-span-2">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="text-2xl font-bold tracking-tight break-words">{workshop.name}</h2>
+          <p className="text-sm text-muted-foreground">
+            {workshop.dateLabel}
+            {formatWorkshopTime(workshop.startTime, workshop.endTime) &&
+              ` · ${formatWorkshopTime(workshop.startTime, workshop.endTime)}`}
+          </p>
+        </div>
+        <WorkshopEditDialog workshopId={workshop.id} name={workshop.name} dateKey={workshop.dateKey} />
       </div>
 
       {/* Op brede schermen: opvolging links, acties en reacties rechts. */}

@@ -41,6 +41,33 @@ export async function createWorkshop(
   return { success: true, id: workshop.id };
 }
 
+/** Naam en datum van een bestaande workshop wijzigen. */
+export async function updateWorkshopDetails(
+  workshopId: string,
+  _prevState: WorkshopActionState,
+  formData: FormData
+): Promise<WorkshopActionState> {
+  await requireAdmin();
+
+  const parsed = workshopCreateSchema.safeParse({
+    name: formData.get("name"),
+    date: formData.get("date"),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Ongeldige invoer" };
+  }
+
+  await prisma.workshop.update({
+    where: { id: workshopId },
+    data: { name: parsed.data.name, date: parseDateKey(parsed.data.date) },
+  });
+
+  revalidateWorkshop(workshopId);
+  // Naam en datum staan ook in de melding bovenaan het Rooster.
+  revalidatePath("/rooster");
+  return { success: true };
+}
+
 export async function updateWorkshopNotes(
   workshopId: string,
   _prevState: WorkshopActionState,
