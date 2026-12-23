@@ -14,7 +14,6 @@ import {
   addUTCDays,
   formatDateWithYear,
   formatWeekRangeLabel,
-  getWeekStart,
   parseDateKey,
   toDateKey,
 } from "@/lib/dates";
@@ -35,7 +34,6 @@ export function WeekNav({
 }) {
   const router = useRouter();
   const weekStart = parseDateKey(weekStartKey);
-  const thisWeekKey = toDateKey(getWeekStart(parseDateKey(todayKey)));
 
   function go(params: Record<string, string>) {
     const query = new URLSearchParams(params).toString();
@@ -81,22 +79,13 @@ export function WeekNav({
         </Button>
       </div>
 
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => (dayKey ? go({ dag: todayKey }) : go({ week: thisWeekKey }))}
-        className="px-4"
-      >
-        Vandaag
-      </Button>
-
       <div className="flex items-center gap-2 sm:ml-auto">
-        <span className="text-sm text-muted-foreground">Weergave</span>
+        <span className="text-lg font-semibold tracking-tight">Weergave</span>
         <Select
           value={mode}
           onValueChange={(value) => (value === "vandaag" ? go({ dag: todayKey }) : go({}))}
         >
-          <SelectTrigger aria-label="Weergave" className="w-40">
+          <SelectTrigger aria-label="Weergave" className="h-11 w-52 px-4 text-lg font-semibold">
             <SelectValue>{(value: string | null) => (value === "vandaag" ? "Vandaag" : "Deze week")}</SelectValue>
           </SelectTrigger>
           <SelectContent>
