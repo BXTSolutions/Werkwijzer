@@ -136,6 +136,52 @@ export async function updateLeavePeriod(
   return { success: true };
 }
 
+/** Haalt één dag uit een verlofperiode: aan het begin of einde wordt de periode korter, in het
+ * midden wordt hij in tweeën gesplitst (de dagen ervoor en erna blijven gewoon staan). */
+export async function removeLeaveDay(leaveId: string, dateKey: string) {
+  await requireAdmin();
+  const leave = await prisma.leaveRequest.findUniqueOrThrow({ where: { id: leaveId } });
+  const day = parseDateKey(dateKey);
+  if (day < leave.startDate || day > leave.endDate) return;
+
+  const dayBefore = new Date(day.getTime() - 86_400_000);
+  const dayAfter = new Date(day.getTime() + 86_400_000);
+  const isFirst = day.getTime() === leave.startDate.getTime();
+  const isLast = day.getTime() === leave.endDate.getTime();
+
+  if (isFirst && isLast) {
+    await prisma.leaveRequest.delete({ where: { id: leaveId } });
+  } else if (isFirst) {
+    await prisma.leaveRequest.update({ where: { id: leaveId }, data: { startDate: dayAfter } });
+  } else if (isLast) {
+    await prisma.leaveRequest.update({ where: { id: leaveId }, data: { endDate: dayBefore } });
+  } else {
+    await prisma.$transaction([
+      prisma.leaveRequest.update({ where: { id: leaveId }, data: { endDate: dayBefore } }),
+      prisma.leaveRequest.create({
+        data: {
+          userId: leave.userId,
+          type: leave.type,
+          startDate: dayAfter,
+          endDate: leave.endDate,
+          startTime: leave.startTime,
+          endTime: leave.endTime,
+          reason: leave.reason,
+          status: leave.status,
+          reviewedById: leave.reviewedById,
+          reviewedAt: leave.reviewedAt,
+          reviewNote: leave.reviewNote,
+        },
+      }),
+    ]);
+  }
+
+  revalidatePath("/rooster");
+  revalidatePath("/mijn-rooster");
+  revalidatePath("/verlof");
+  revalidatePath("/uren");
+}
+
 export async function deleteLeavePeriod(leaveId: string) {
   await requireAdmin();
   await prisma.leaveRequest.delete({ where: { id: leaveId } });

@@ -38,7 +38,7 @@ export function RoosterGrid({
   const [selection, setSelection] = useState<{ staffId: string; dateKey: string; shift: ShiftItem | null } | null>(
     null
   );
-  const [selectedLeave, setSelectedLeave] = useState<LeavePeriod | null>(null);
+  const [selectedLeave, setSelectedLeave] = useState<{ leave: LeavePeriod; dateKey: string } | null>(null);
   const [mobileDayIndex, setMobileDayIndex] = useState(() => {
     const index = days.findIndex(isToday);
     return index === -1 ? 0 : index;
@@ -102,7 +102,12 @@ export function RoosterGrid({
               <div key={member.id} className="flex items-center gap-2 p-2.5">
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{member.name}</span>
                 <div className="flex w-36 shrink-0 flex-col items-stretch gap-1">
-                  {leave && <LeaveBlock leave={leave} onClick={() => setSelectedLeave(leave)} />}
+                  {leave && (
+                    <LeaveBlock
+                      leave={leave}
+                      onClick={() => setSelectedLeave({ leave, dateKey: mobileDateKey })}
+                    />
+                  )}
                   {cellShifts.map((shift) => (
                     <ShiftBlock
                       key={shift.id}
@@ -170,7 +175,12 @@ export function RoosterGrid({
                       className={cn("border-r p-2 align-top last:border-r-0", today && "bg-primary/5")}
                     >
                       <div className="group relative flex min-h-14 flex-col gap-1.5">
-                        {leave && <LeaveBlock leave={leave} onClick={() => setSelectedLeave(leave)} />}
+                        {leave && (
+                          <LeaveBlock
+                            leave={leave}
+                            onClick={() => setSelectedLeave({ leave, dateKey })}
+                          />
+                        )}
                         {cellShifts.map((shift) => (
                           <ShiftBlock
                             key={shift.id}
@@ -225,8 +235,9 @@ export function RoosterGrid({
         <LeaveDialog
           open
           onOpenChange={(open) => !open && setSelectedLeave(null)}
-          staffName={staff.find((s) => s.id === selectedLeave.userId)?.name ?? ""}
-          leave={selectedLeave}
+          staffName={staff.find((s) => s.id === selectedLeave.leave.userId)?.name ?? ""}
+          leave={selectedLeave.leave}
+          dateKey={selectedLeave.dateKey}
         />
       )}
     </div>
