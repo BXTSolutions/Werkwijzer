@@ -19,10 +19,15 @@ import { publishWeek } from "./actions";
 export default async function RoosterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ week?: string }>;
+  searchParams: Promise<{ week?: string; dag?: string }>;
 }) {
   const params = await searchParams;
-  const weekStart = params.week ? parseDateKey(params.week) : getWeekStart(getAmsterdamToday());
+  const dayKey = params.dag && /^\d{4}-\d{2}-\d{2}$/.test(params.dag) ? params.dag : null;
+  const weekStart = dayKey
+    ? getWeekStart(parseDateKey(dayKey))
+    : params.week
+      ? parseDateKey(params.week)
+      : getWeekStart(getAmsterdamToday());
   const weekStartKey = toDateKey(weekStart);
   const days = getWeekDays(weekStart);
   const from = days[0];
@@ -71,7 +76,12 @@ export default async function RoosterPage({
       <WorkshopBanner workshops={workshops} today={today} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <WeekNav basePath="/rooster" weekStart={weekStart} />
+        <WeekNav
+          basePath="/rooster"
+          weekStartKey={weekStartKey}
+          dayKey={dayKey}
+          todayKey={toDateKey(today)}
+        />
         <form action={publishWeek.bind(null, weekStartKey)}>
           <Button type="submit" disabled={!hasDraft} className="w-full sm:w-auto">
             {hasDraft ? "Publiceren" : "Gepubliceerd"}
@@ -81,6 +91,7 @@ export default async function RoosterPage({
 
       <RoosterGrid
         weekStartKey={weekStartKey}
+        onlyDayKey={dayKey}
         staff={staff.map((s) => ({
           id: s.id,
           name: s.name,

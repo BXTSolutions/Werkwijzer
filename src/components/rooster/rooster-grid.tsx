@@ -18,16 +18,22 @@ import type { LeavePeriod, ShiftItem, StaffRow } from "./types";
 
 export function RoosterGrid({
   weekStartKey,
+  onlyDayKey = null,
   staff,
   shifts,
   leavePeriods = [],
 }: {
   weekStartKey: string;
+  /** Alleen deze dag tonen (dagweergave) in plaats van de hele week. */
+  onlyDayKey?: string | null;
   staff: StaffRow[];
   shifts: ShiftItem[];
   leavePeriods?: LeavePeriod[];
 }) {
-  const days = useMemo(() => getWeekDays(parseDateKey(weekStartKey)), [weekStartKey]);
+  const days = useMemo(() => {
+    const week = getWeekDays(parseDateKey(weekStartKey));
+    return onlyDayKey ? week.filter((day) => toDateKey(day) === onlyDayKey) : week;
+  }, [weekStartKey, onlyDayKey]);
   const [selection, setSelection] = useState<{ staffId: string; dateKey: string; shift: ShiftItem | null } | null>(
     null
   );

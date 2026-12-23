@@ -1,47 +1,110 @@
-import Link from "next/link";
-import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { formatWeekRangeLabel, getAmsterdamToday, getWeekStart, shiftWeek, toDateKey } from "@/lib/dates";
+"use client";
 
-export function WeekNav({ basePath, weekStart }: { basePath: string; weekStart: Date }) {
-  const prevWeekKey = toDateKey(shiftWeek(weekStart, -1));
-  const nextWeekKey = toDateKey(shiftWeek(weekStart, 1));
-  const todayWeekKey = toDateKey(getWeekStart(getAmsterdamToday()));
+import { useRouter } from "next/navigation";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  addUTCDays,
+  formatDateWithYear,
+  formatWeekRangeLabel,
+  getWeekStart,
+  parseDateKey,
+  toDateKey,
+} from "@/lib/dates";
+
+/** Bovenbalk van het rooster: periode groot in beeld, pijltjes, "Vandaag" en een uitschuifmenu
+ * om te wisselen tussen de hele week en alleen vandaag. Zonder ?dag= toont het de hele week. */
+export function WeekNav({
+  basePath,
+  weekStartKey,
+  dayKey,
+  todayKey,
+}: {
+  basePath: string;
+  weekStartKey: string;
+  /** Alleen deze dag tonen (dagweergave); null = hele week. */
+  dayKey: string | null;
+  todayKey: string;
+}) {
+  const router = useRouter();
+  const weekStart = parseDateKey(weekStartKey);
+  const thisWeekKey = toDateKey(getWeekStart(parseDateKey(todayKey)));
+
+  function go(params: Record<string, string>) {
+    const query = new URLSearchParams(params).toString();
+    router.push(query ? `${basePath}?${query}` : basePath);
+  }
+
+  function step(delta: -1 | 1) {
+    if (dayKey) {
+      go({ dag: toDateKey(addUTCDays(parseDateKey(dayKey), delta)) });
+    } else {
+      go({ week: toDateKey(addUTCDays(weekStart, delta * 7)) });
+    }
+  }
+
+  const label = dayKey ? formatDateWithYear(parseDateKey(dayKey)) : formatWeekRangeLabel(weekStart);
+  const mode = dayKey ? "vandaag" : "week";
 
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex items-center gap-1 rounded-lg border bg-card p-1">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          nativeButton={false}
-          render={
-            <Link href={`${basePath}?week=${prevWeekKey}`} aria-label="Vorige week">
-              <ChevronLeft className="size-4" />
-            </Link>
-          }
-        />
-        <span className="flex items-center gap-1.5 px-2 text-sm font-medium whitespace-nowrap">
-          <CalendarDays className="size-3.5 text-muted-foreground" />
-          {formatWeekRangeLabel(weekStart)}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          nativeButton={false}
-          render={
-            <Link href={`${basePath}?week=${nextWeekKey}`} aria-label="Volgende week">
-              <ChevronRight className="size-4" />
-            </Link>
-          }
-        />
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div className="flex items-center gap-2.5">
+        <CalendarDays className="size-5 text-muted-foreground" />
+        <span className="text-lg font-semibold tracking-tight whitespace-nowrap">{label}</span>
       </div>
+
+      <div className="flex items-center gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={dayKey ? "Vorige dag" : "Vorige week"}
+          onClick={() => step(-1)}
+        >
+          <ChevronLeft className="size-5" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={dayKey ? "Volgende dag" : "Volgende week"}
+          onClick={() => step(1)}
+        >
+          <ChevronRight className="size-5" />
+        </Button>
+      </div>
+
       <Button
+        type="button"
         variant="outline"
-        size="sm"
-        nativeButton={false}
-        render={<Link href={`${basePath}?week=${todayWeekKey}`}>Deze week</Link>}
-      />
+        onClick={() => (dayKey ? go({ dag: todayKey }) : go({ week: thisWeekKey }))}
+        className="px-4"
+      >
+        Vandaag
+      </Button>
+
+      <div className="flex items-center gap-2 sm:ml-auto">
+        <span className="text-sm text-muted-foreground">Weergave</span>
+        <Select
+          value={mode}
+          onValueChange={(value) => (value === "vandaag" ? go({ dag: todayKey }) : go({}))}
+        >
+          <SelectTrigger aria-label="Weergave" className="w-40">
+            <SelectValue>{(value: string | null) => (value === "vandaag" ? "Vandaag" : "Deze week")}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="vandaag">Vandaag</SelectItem>
+            <SelectItem value="week">Deze week</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   );
 }

@@ -16,16 +16,20 @@ import type { LeavePeriod, ShiftItem, StaffRow } from "./types";
 
 export function StaffWeekGrid({
   weekStartKey,
+  onlyDayKey = null,
   staff,
   shifts,
   leavePeriods = [],
 }: {
   weekStartKey: string;
+  /** Alleen deze dag tonen (dagweergave) in plaats van de hele week. */
+  onlyDayKey?: string | null;
   staff: StaffRow[];
   shifts: ShiftItem[];
   leavePeriods?: LeavePeriod[];
 }) {
-  const days = getWeekDays(parseDateKey(weekStartKey));
+  const weekDays = getWeekDays(parseDateKey(weekStartKey));
+  const days = onlyDayKey ? weekDays.filter((day) => toDateKey(day) === onlyDayKey) : weekDays;
   const [selectedShift, setSelectedShift] = useState<ShiftItem | null>(null);
   const [mobileDayIndex, setMobileDayIndex] = useState(() => {
     const index = days.findIndex(isToday);

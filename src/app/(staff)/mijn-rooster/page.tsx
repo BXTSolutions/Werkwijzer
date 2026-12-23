@@ -8,10 +8,15 @@ import { CurrentWeekGuard } from "@/components/layout/current-week-guard";
 export default async function MijnRoosterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ week?: string }>;
+  searchParams: Promise<{ week?: string; dag?: string }>;
 }) {
   const params = await searchParams;
-  const weekStart = params.week ? parseDateKey(params.week) : getWeekStart(getAmsterdamToday());
+  const dayKey = params.dag && /^\d{4}-\d{2}-\d{2}$/.test(params.dag) ? params.dag : null;
+  const weekStart = dayKey
+    ? getWeekStart(parseDateKey(dayKey))
+    : params.week
+      ? parseDateKey(params.week)
+      : getWeekStart(getAmsterdamToday());
   const weekStartKey = toDateKey(weekStart);
   const days = getWeekDays(weekStart);
   const from = days[0];
@@ -39,10 +44,16 @@ export default async function MijnRoosterPage({
         todayKey={toDateKey(getAmsterdamToday())}
         explicitWeek={Boolean(params.week)}
       />
-      <WeekNav basePath="/mijn-rooster" weekStart={weekStart} />
+      <WeekNav
+        basePath="/mijn-rooster"
+        weekStartKey={weekStartKey}
+        dayKey={dayKey}
+        todayKey={toDateKey(getAmsterdamToday())}
+      />
 
       <StaffWeekGrid
         weekStartKey={weekStartKey}
+        onlyDayKey={dayKey}
         staff={staff.map((s) => ({ id: s.id, name: s.name, colorIndex: colorIndexes.get(s.id) ?? 0 }))}
         shifts={shifts.map((s) => ({
           id: s.id,
