@@ -6,13 +6,6 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   addUTCDays,
   formatDateWithYear,
   formatWeekRangeLabel,
@@ -27,16 +20,19 @@ export function WeekNav({
   weekStartKey,
   dayKey,
   todayKey,
+  children,
 }: {
   basePath: string;
   weekStartKey: string;
   /** Alleen deze dag tonen (dagweergave); null = hele week. */
   dayKey: string | null;
   todayKey: string;
+  /** Staat rechts in de balk (bv. de knop Publiceren). */
+  children?: React.ReactNode;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  // Het gekozen menu-item staat direct in beeld, ook als de pagina nog aan het laden is.
+  // De gekozen knop staat direct in beeld, ook als de pagina nog aan het laden is.
   const [chosenMode, setChosenMode] = useState<"vandaag" | "week" | null>(null);
   const weekStart = parseDateKey(weekStartKey);
 
@@ -68,56 +64,77 @@ export function WeekNav({
   const mode = pending && chosenMode ? chosenMode : dayKey ? "vandaag" : "week";
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <div className="flex items-center gap-2.5">
-        <CalendarDays className="size-5 text-muted-foreground" />
-        <span className="text-lg font-semibold tracking-tight whitespace-nowrap">{label}</span>
+    <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex items-center gap-2.5">
+          <CalendarDays className="size-5 text-muted-foreground" />
+          <span className="text-lg font-semibold tracking-tight whitespace-nowrap">{label}</span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={dayKey ? "Vorige dag" : "Vorige week"}
+            onClick={() => step(-1)}
+          >
+            <ChevronLeft className="size-5" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={dayKey ? "Volgende dag" : "Volgende week"}
+            onClick={() => step(1)}
+          >
+            <ChevronRight className="size-5" />
+          </Button>
+        </div>
       </div>
 
-      <div className="flex items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={dayKey ? "Vorige dag" : "Vorige week"}
-          onClick={() => step(-1)}
-        >
-          <ChevronLeft className="size-5" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={dayKey ? "Volgende dag" : "Volgende week"}
-          onClick={() => step(1)}
-        >
-          <ChevronRight className="size-5" />
-        </Button>
+      {/* Midden: Dag / Week als twee knoppen naast elkaar. */}
+      <div
+        role="radiogroup"
+        aria-label="Weergave"
+        className={cn(
+          "inline-flex items-center gap-1 justify-self-start rounded-xl bg-muted p-1 transition-opacity sm:justify-self-center",
+          pending && "opacity-70"
+        )}
+      >
+        {(
+          [
+            { value: "vandaag", label: "Dag" },
+            { value: "week", label: "Week" },
+          ] as const
+        ).map((option) => {
+          const selected = mode === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => {
+                if (selected) return;
+                setChosenMode(option.value);
+                if (option.value === "vandaag") go({ dag: todayKey });
+                else go({});
+              }}
+              className={cn(
+                "min-w-24 rounded-lg px-5 py-2 text-base font-semibold transition-colors",
+                selected
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {option.label}
+            </button>
+          );
+        })}
       </div>
 
-      <div className={cn("flex items-center gap-2 transition-opacity sm:ml-auto", pending && "opacity-60")}>
-        <span className="text-lg font-semibold tracking-tight">Weergave</span>
-        <Select
-          value={mode}
-          onValueChange={(value) => {
-            setChosenMode(value === "vandaag" ? "vandaag" : "week");
-            if (value === "vandaag") go({ dag: todayKey });
-            else go({});
-          }}
-        >
-          <SelectTrigger aria-label="Weergave" className="h-11 w-52 px-4 text-lg font-semibold">
-            <SelectValue>{(value: string | null) => (value === "vandaag" ? "Vandaag" : "Deze week")}</SelectValue>
-          </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false} side="bottom" align="start" className="min-w-52">
-            <SelectItem value="vandaag" className="py-2 pl-3 text-lg font-semibold">
-              Vandaag
-            </SelectItem>
-            <SelectItem value="week" className="py-2 pl-3 text-lg font-semibold">
-              Deze week
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <div className="flex items-center sm:justify-end">{children}</div>
     </div>
   );
 }

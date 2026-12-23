@@ -76,19 +76,18 @@ export default async function RoosterPage({
       />
       <WorkshopBanner workshops={workshops} today={today} />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <WeekNav
-          basePath="/rooster"
-          weekStartKey={weekStartKey}
-          dayKey={dayKey}
-          todayKey={toDateKey(today)}
-        />
-        <form action={publishWeek.bind(null, weekStartKey)}>
+      <WeekNav
+        basePath="/rooster"
+        weekStartKey={weekStartKey}
+        dayKey={dayKey}
+        todayKey={toDateKey(today)}
+      >
+        <form action={publishWeek.bind(null, weekStartKey)} className="w-full sm:w-auto">
           <Button type="submit" disabled={!hasDraft} className="w-full sm:w-auto">
             {hasDraft ? "Publiceren" : "Gepubliceerd"}
           </Button>
         </form>
-      </div>
+      </WeekNav>
 
       <RoosterGrid
         weekStartKey={weekStartKey}
