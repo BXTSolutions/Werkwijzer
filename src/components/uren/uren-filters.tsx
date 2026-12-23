@@ -1,6 +1,8 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -60,60 +62,94 @@ export function UrenFilters({ staff }: { staff: { id: string; name: string }[] }
     setRange(toInputDate(first), toInputDate(last));
   }
 
+  const FIELD = "h-11 rounded-xl px-4 text-base font-medium";
+
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="urenFrom">Van</Label>
-        <Input
-          id="urenFrom"
-          type="date"
-          value={from}
-          onChange={(e) => setParam("from", e.target.value)}
-          className="h-8 w-auto"
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="urenTo">Tot en met</Label>
-        <Input
-          id="urenTo"
-          type="date"
-          value={to}
-          onChange={(e) => setParam("to", e.target.value)}
-          className="h-8 w-auto"
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="urenStaff">Medewerker</Label>
-        <Select
-          value={userId || "all"}
-          onValueChange={(value) => setParam("userId", value === "all" ? "" : (value ?? ""))}
-        >
-          <SelectTrigger id="urenStaff" size="sm" className="h-8 w-48">
-            <SelectValue placeholder="Alle medewerkers">
-              {() => staff.find((s) => s.id === userId)?.name ?? "Alle medewerkers"}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Alle medewerkers</SelectItem>
-            {staff.map((member) => (
-              <SelectItem key={member.id} value={member.id}>
-                {member.name}
+    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-5">
+      {/* Filters verdeeld over de balk: medewerker en periode. */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label htmlFor="urenStaff" className="text-sm font-semibold">
+            Medewerker
+          </Label>
+          <Select
+            value={userId || "all"}
+            onValueChange={(value) => setParam("userId", value === "all" ? "" : (value ?? ""))}
+          >
+            <SelectTrigger id="urenStaff" className={cn(FIELD, "w-full data-[size=default]:h-11")}>
+              <SelectValue placeholder="Alle medewerkers">
+                {() => staff.find((s) => s.id === userId)?.name ?? "Alle medewerkers"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false} side="bottom" align="start">
+              <SelectItem value="all" className="py-2 pl-3 text-base font-medium">
+                Alle medewerkers
               </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+              {staff.map((member) => (
+                <SelectItem key={member.id} value={member.id} className="py-2 pl-3 text-base font-medium">
+                  {member.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label htmlFor="urenFrom" className="text-sm font-semibold">
+            Van
+          </Label>
+          <Input
+            id="urenFrom"
+            type="date"
+            value={from}
+            onChange={(e) => setParam("from", e.target.value)}
+            className={cn(FIELD, "block w-full max-w-full overflow-hidden")}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label htmlFor="urenTo" className="text-sm font-semibold">
+            Tot en met
+          </Label>
+          <Input
+            id="urenTo"
+            type="date"
+            value={to}
+            onChange={(e) => setParam("to", e.target.value)}
+            className={cn(FIELD, "block w-full max-w-full overflow-hidden")}
+          />
+        </div>
       </div>
-      <Button type="button" variant="outline" size="sm" onClick={selectThisWeek}>
-        Deze week
-      </Button>
-      <Button type="button" variant="outline" size="sm" onClick={selectThisMonth}>
-        Deze maand
-      </Button>
-      {hasFilters && (
-        <Button type="button" variant="ghost" size="sm" onClick={() => router.push(pathname)}>
-          Filters wissen
-        </Button>
-      )}
+
+      {/* Snelkeuzes. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <div className="inline-flex items-center gap-1 rounded-xl bg-muted p-1">
+          {(
+            [
+              { label: "Deze week", onClick: selectThisWeek },
+              { label: "Deze maand", onClick: selectThisMonth },
+            ] as const
+          ).map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              onClick={option.onClick}
+              className="h-10 rounded-lg px-4 text-base font-semibold text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        {hasFilters && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-10 rounded-xl px-4 text-base font-semibold"
+            onClick={() => router.push(pathname)}
+          >
+            <X data-icon="inline-start" />
+            Filters wissen
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

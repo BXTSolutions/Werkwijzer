@@ -3,15 +3,8 @@ import { addUTCDays, formatDayLabel, getAmsterdamToday, getWeekStart, parseDateK
 import { formatDuration, hasShiftEnded, shiftHours } from "@/lib/hours";
 import { UrenFilters } from "@/components/uren/uren-filters";
 import { GoedkeuringenSection } from "@/components/goedkeuringen/goedkeuringen-section";
-import { UserAvatar } from "@/components/ui/user-avatar";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Clock, UserRound } from "lucide-react";
+import { SectionHeader } from "@/components/inklok/section-header";
 
 export default async function UrenPage({
   searchParams,
@@ -51,96 +44,99 @@ export default async function UrenPage({
     0
   );
 
+  const head = "px-5 py-3.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase";
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-10">
       <GoedkeuringenSection />
 
-      <h2 className="mt-4 text-base font-semibold">Gewerkte uren</h2>
-      <UrenFilters staff={staff.map((s) => ({ id: s.id, name: s.name }))} />
+      <section className="flex flex-col gap-4">
+        <SectionHeader
+          icon={Clock}
+          title="Gewerkte uren"
+          subtitle={`${formatDayLabel(from)} t/m ${formatDayLabel(to)}`}
+        />
+        <UrenFilters staff={staff.map((s) => ({ id: s.id, name: s.name }))} />
 
-      <p className="text-sm text-muted-foreground">
-        {formatDayLabel(from)} t/m {formatDayLabel(to)}
-      </p>
+        <div className="overflow-hidden rounded-2xl border bg-card">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="border-b bg-muted/40">
+                <th className={head}>Medewerker</th>
+                <th className={`${head} text-right`}>Gewerkte uren</th>
+              </tr>
+            </thead>
+            <tbody>
+              {staff.map((member) => {
+                const hours = hoursByUser.get(member.id) ?? 0;
+                return (
+                  <tr key={member.id} className="border-b last:border-b-0 transition-colors hover:bg-primary/5">
+                    <td className="px-5 py-4 text-base font-semibold">{member.name}</td>
+                    <td className="px-5 py-4 text-right text-base font-medium tabular-nums">
+                      {formatDuration(hours)}
+                    </td>
+                  </tr>
+                );
+              })}
+              {staff.length === 0 && (
+                <tr>
+                  <td colSpan={2} className="px-5 py-10 text-center text-base text-muted-foreground">
+                    Nog geen medewerkers.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-      <div className="rounded-md border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Medewerker</TableHead>
-              <TableHead>Gewerkte uren</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {staff.map((member) => {
-              const hours = hoursByUser.get(member.id) ?? 0;
-              return (
-                <TableRow key={member.id}>
-                  <TableCell className="font-medium">
-                    <div className="flex items-center gap-2.5">
-                      <UserAvatar name={member.name} />
-                      {member.name}
-                    </div>
-                  </TableCell>
-                  <TableCell>{formatDuration(hours)}</TableCell>
-                </TableRow>
-              );
-            })}
-            {staff.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={2} className="text-center text-muted-foreground">
-                  Nog geen medewerkers.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      <p className="text-xs text-muted-foreground">
-        Gebaseerd op gepubliceerde diensten in de gekozen periode waarvan de eindtijd al is
-        verstreken, of die al zijn goedgekeurd via een inkloktijd. Concept-diensten en diensten
-        die nog moeten plaatsvinden en nog niet zijn goedgekeurd tellen nog niet mee.
-      </p>
+        <p className="text-sm text-muted-foreground">
+          Gebaseerd op gepubliceerde diensten in de gekozen periode waarvan de eindtijd al is
+          verstreken, of die al zijn goedgekeurd via een inkloktijd. Concept-diensten en diensten
+          die nog moeten plaatsvinden en nog niet zijn goedgekeurd tellen nog niet mee.
+        </p>
+      </section>
 
       {selectedStaff && (
-        <div className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold">
-            Overzicht {selectedStaff.name}
-          </h2>
+        <section className="flex flex-col gap-4">
+          <SectionHeader
+            icon={UserRound}
+            title={`Overzicht ${selectedStaff.name}`}
+            subtitle="Gewerkte uren per dag in de gekozen periode"
+          />
 
-          <div className="rounded-xl border bg-card p-6">
-            <p className="text-sm text-muted-foreground">Totaal gewerkt</p>
-            <p className="text-3xl font-semibold">{formatDuration(selectedTotalHours)}</p>
+          <div className="flex items-center justify-between rounded-2xl border bg-card px-6 py-5">
+            <span className="text-base text-muted-foreground">Totaal gewerkt</span>
+            <span className="text-3xl font-semibold tracking-tight">{formatDuration(selectedTotalHours)}</span>
           </div>
 
-          <div className="rounded-md border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Datum</TableHead>
-                  <TableHead>Uren</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+          <div className="overflow-hidden rounded-2xl border bg-card">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b bg-muted/40">
+                  <th className={head}>Datum</th>
+                  <th className={`${head} text-right`}>Uren</th>
+                </tr>
+              </thead>
+              <tbody>
                 {selectedShifts.map((shift) => (
-                  <TableRow key={shift.id}>
-                    <TableCell className="font-medium">{formatDayLabel(shift.date)}</TableCell>
-                    <TableCell>
+                  <tr key={shift.id} className="border-b last:border-b-0 transition-colors hover:bg-primary/5">
+                    <td className="px-5 py-4 text-base font-semibold">{formatDayLabel(shift.date)}</td>
+                    <td className="px-5 py-4 text-right text-base font-medium tabular-nums">
                       {formatDuration(shiftHours(shift.startTime, shift.endTime, shift.breakMinutes))}
-                    </TableCell>
-                  </TableRow>
+                    </td>
+                  </tr>
                 ))}
                 {selectedShifts.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={2} className="text-center text-muted-foreground">
+                  <tr>
+                    <td colSpan={2} className="px-5 py-10 text-center text-base text-muted-foreground">
                       Geen gewerkte diensten in deze periode.
-                    </TableCell>
-                  </TableRow>
+                    </td>
+                  </tr>
                 )}
-              </TableBody>
-            </Table>
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

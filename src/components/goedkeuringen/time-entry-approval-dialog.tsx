@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ClipboardCheck, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { formatClockDayLabel, formatClockTime } from "@/lib/dates";
 import { durationHours, formatDuration } from "@/lib/hours";
 
@@ -75,19 +77,29 @@ export function TimeEntryApprovalDialog({
     onOpenChange(false);
   }
 
+  const ACTION_BUTTON = "h-11 rounded-xl px-5 text-base font-semibold";
+  const DANGER_BUTTON =
+    "h-11 rounded-xl border-destructive/30 bg-destructive/5 px-4 text-base font-semibold text-destructive hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive";
+
   if (confirmReject) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Tijd afwijzen — {entry.employeeName}</DialogTitle>
+        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-xl">
+          <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-6 py-5 pr-14">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+              <Trash2 className="size-6" />
+            </span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <DialogTitle className="text-xl font-semibold tracking-tight">Tijd afwijzen</DialogTitle>
+              <p className="text-sm text-muted-foreground">{entry.employeeName}</p>
+            </div>
           </DialogHeader>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 px-6 py-6">
             <p className="text-sm text-muted-foreground">
               Deze registratie wordt volledig verwijderd en verdwijnt ook bij {entry.employeeName}{" "}
               uit het overzicht bij Inklokken.
             </p>
-            <label className="flex items-start gap-2.5 rounded-lg border p-3 text-sm">
+            <label className="flex items-start gap-2.5 rounded-xl border p-4 text-sm">
               <Checkbox
                 checked={rejectChecked}
                 onCheckedChange={(checked) => setRejectChecked(checked === true)}
@@ -96,102 +108,146 @@ export function TimeEntryApprovalDialog({
               <span>Weet je zeker dat je deze registratie wilt afwijzen? Dit kan je niet ongedaan maken.</span>
             </label>
           </div>
-          <DialogFooter className="gap-2 sm:justify-between">
-            <Button type="button" variant="outline" onClick={() => setConfirmReject(false)}>
-              Terug
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={!rejectChecked || rejectPending}
-              onClick={handleReject}
-            >
-              {rejectPending ? "Afwijzen…" : "Afwijzen"}
-            </Button>
+          <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
+            <div className="flex min-h-24 items-center justify-between gap-3 px-8 py-6">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setConfirmReject(false)}
+                className={cn(ACTION_BUTTON, "bg-background")}
+              >
+                Terug
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={!rejectChecked || rejectPending}
+                onClick={handleReject}
+                className={ACTION_BUTTON}
+              >
+                {rejectPending ? "Afwijzen…" : "Afwijzen"}
+              </Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     );
   }
 
+  const hasPlanned = entry.scheduledStartTime && entry.scheduledEndTime;
+  const stat = "flex flex-col gap-1 rounded-xl bg-muted/50 px-4 py-3";
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Tijd goedkeuren — {entry.employeeName}</DialogTitle>
+      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-3xl">
+        {/* Kop: wie en welke dag, met het gewerkte totaal rechts. */}
+        <DialogHeader className="flex-row items-center justify-between gap-4 border-b bg-muted/40 px-6 py-5 pr-14">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <ClipboardCheck className="size-6" />
+            </span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <DialogTitle className="text-xl font-semibold tracking-tight">Tijd beoordelen</DialogTitle>
+              <p className="truncate text-sm text-muted-foreground">
+                {entry.employeeName} · {formatClockDayLabel(clockIn)}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col items-end">
+            <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Gewerkt</span>
+            <span className="text-lg font-semibold tabular-nums">
+              {formatDuration(durationHours(clockIn, adjustedEnd))}
+            </span>
+          </div>
         </DialogHeader>
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-muted-foreground">{formatClockDayLabel(clockIn)}</p>
 
-          <div className="flex flex-col gap-1 rounded-lg border bg-muted/40 p-3 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Ingeklokt</span>
-              <span className="font-medium">{formatClockTime(clockIn)}</span>
+        <div className="flex flex-col gap-6 px-6 py-6">
+          {/* Ingeklokt, uitgeklokt en gepland van links naar rechts. */}
+          <div className={cn("grid grid-cols-1 gap-3", hasPlanned ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+            <div className={stat}>
+              <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Ingeklokt</span>
+              <span className="text-lg font-semibold tabular-nums">{formatClockTime(clockIn)}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Uitgeklokt</span>
-              <span className="font-medium">{formatClockTime(clockOut)}</span>
+            <div className={stat}>
+              <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Uitgeklokt</span>
+              <span className="text-lg font-semibold tabular-nums">{formatClockTime(clockOut)}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Gewerkt</span>
-              <span className="font-medium">{formatDuration(durationHours(clockIn, clockOut))}</span>
-            </div>
-            {entry.scheduledStartTime && entry.scheduledEndTime && (
-              <div className="flex justify-between border-t pt-1 mt-1">
-                <span className="text-muted-foreground">Gepland</span>
-                <span>
+            {hasPlanned && (
+              <div className={stat}>
+                <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Gepland</span>
+                <span className="text-lg font-semibold tabular-nums">
                   {entry.scheduledStartTime} - {entry.scheduledEndTime}
                 </span>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="correctionMinutes">Correctie (minuten)</Label>
-            <Input
-              id="correctionMinutes"
-              type="number"
-              step={1}
-              value={correctionMinutes}
-              onChange={(e) => setCorrectionMinutes(e.target.value)}
-              className="block w-full max-w-full overflow-hidden"
-            />
-            <p className="text-xs text-muted-foreground">
-              Positief = minuten erbij op de uitkloktijd, negatief = eraf. Nieuwe eindtijd:{" "}
-              <span className="font-medium text-foreground">{formatClockTime(adjustedEnd)}</span>
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="reviewNote">Notities</Label>
-            <Textarea
-              id="reviewNote"
-              value={reviewNote}
-              onChange={(e) => setReviewNote(e.target.value)}
-              placeholder="Reden voor de aanpassing (optioneel)"
-            />
+          {/* Correctie en notities. */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[16rem_1fr]">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="correctionMinutes" className="text-sm font-semibold">
+                Correctie (minuten)
+              </Label>
+              <Input
+                id="correctionMinutes"
+                type="number"
+                step={1}
+                value={correctionMinutes}
+                onChange={(e) => setCorrectionMinutes(e.target.value)}
+                className="block h-12 w-full max-w-full overflow-hidden rounded-xl px-4 text-base font-medium"
+              />
+              <p className="text-sm text-muted-foreground">
+                Positief = erbij, negatief = eraf. Nieuwe eindtijd:{" "}
+                <span className="font-semibold text-foreground">{formatClockTime(adjustedEnd)}</span>
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="reviewNote" className="text-sm font-semibold">
+                Notities
+              </Label>
+              <Textarea
+                id="reviewNote"
+                value={reviewNote}
+                onChange={(e) => setReviewNote(e.target.value)}
+                placeholder="Reden voor de aanpassing (optioneel)"
+                className="min-h-28 rounded-xl px-4 py-3 text-base"
+              />
+            </div>
           </div>
 
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
 
-        <DialogFooter className="flex-col sm:flex-col items-stretch gap-2">
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuleren
-            </Button>
+        <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
+          <div className="flex min-h-24 flex-col-reverse items-stretch gap-3 px-8 py-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="outline"
-              className="text-destructive"
               onClick={() => setConfirmReject(true)}
+              className={cn(DANGER_BUTTON, "sm:flex-none")}
             >
+              <Trash2 data-icon="inline-start" />
               Afwijzen
             </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className={cn(ACTION_BUTTON, "flex-1 bg-background sm:flex-none")}
+              >
+                Annuleren
+              </Button>
+              <Button
+                type="button"
+                onClick={handleApprove}
+                disabled={pending}
+                className={cn(ACTION_BUTTON, "min-w-36 flex-1 sm:flex-none")}
+              >
+                {pending ? "Bezig…" : "Goedkeuren"}
+              </Button>
+            </div>
           </div>
-          <Button type="button" onClick={handleApprove} disabled={pending} className="self-end">
-            {pending ? "Bezig…" : "Goedkeuren"}
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

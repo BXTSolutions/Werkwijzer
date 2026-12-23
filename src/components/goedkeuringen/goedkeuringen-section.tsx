@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
-import { Card, CardContent } from "@/components/ui/card";
+import { ClipboardCheck } from "lucide-react";
+import { SectionHeader } from "@/components/inklok/section-header";
 import { formatLeaveRangeLabel, formatTime, getAmsterdamDateKey, parseDateKey, toDateKey } from "@/lib/dates";
 import { ApprovalButtons } from "@/components/goedkeuringen/approval-buttons";
 import { TimeEntryApprovalList } from "@/components/goedkeuringen/time-entry-approval-list";
@@ -63,53 +64,68 @@ export async function GoedkeuringenSection() {
 
   return (
     <section className="flex flex-col gap-6">
-      <h2 className="text-base font-semibold">Goedkeuringen</h2>
+      <SectionHeader
+        icon={ClipboardCheck}
+        title="Goedkeuringen"
+        subtitle={
+          hasNothing
+            ? "Er staan geen aanvragen open"
+            : `${timeEntriesWithSchedule.length + leaveRequests.length} open ter goedkeuring`
+        }
+      />
 
       {hasNothing && (
-        <p className="text-sm text-muted-foreground">Er staan geen aanvragen open ter goedkeuring.</p>
+        <div className="rounded-2xl border border-dashed p-8 text-center text-base text-muted-foreground">
+          Er staan geen aanvragen open ter goedkeuring.
+        </div>
       )}
 
       {timeEntriesWithSchedule.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-muted-foreground">Ingediende tijden</h2>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">Ingediende tijden</h3>
           <TimeEntryApprovalList
             entries={timeEntriesWithSchedule}
             onApprove={approveTimeEntryRequest}
             onReject={rejectTimeEntryRequest}
           />
-        </section>
+        </div>
       )}
 
       {leaveRequests.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-muted-foreground">Verlofaanvragen</h2>
-          <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">Verlofaanvragen</h3>
+          <div className="grid gap-3 md:grid-cols-2">
             {leaveRequests.map((request) => (
-              <Card key={request.id}>
-                <CardContent className="flex items-center justify-between py-3">
-                  <div>
-                    <p className="font-medium">
-                      {request.user.name} · {TYPE_LABEL[request.type]}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
+              <div key={request.id} className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="truncate text-lg font-semibold">{request.user.name}</span>
+                    <span className="text-sm text-muted-foreground">
                       {formatLeaveRangeLabel(
                         request.startDate,
                         request.endDate,
                         request.startTime,
                         request.endTime
                       )}
-                      {request.reason && ` · ${request.reason}`}
-                    </p>
+                    </span>
                   </div>
-                  <ApprovalButtons
-                    onApprove={approveLeave.bind(null, request.id)}
-                    onReject={rejectLeave.bind(null, request.id)}
-                  />
-                </CardContent>
-              </Card>
+                  <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+                    {TYPE_LABEL[request.type]}
+                  </span>
+                </div>
+                {request.reason && (
+                  <p className="rounded-xl bg-muted/50 px-4 py-3 text-base text-muted-foreground">
+                    {request.reason}
+                  </p>
+                )}
+                <ApprovalButtons
+                  onApprove={approveLeave.bind(null, request.id)}
+                  onReject={rejectLeave.bind(null, request.id)}
+                />
+              </div>
             ))}
           </div>
-        </section>
+        </div>
       )}
     </section>
   );
