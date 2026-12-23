@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -79,102 +80,133 @@ export function InklokFilters({
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   }
 
+  const FIELD = "h-11 rounded-xl px-4 text-base font-medium";
+  const QUICK = "h-10 rounded-xl px-4 text-base font-semibold";
+
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
-      <div className="flex flex-col gap-1.5">
-        <Label>Week</Label>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex h-8 items-center gap-1 rounded-lg border bg-background px-1">
+    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-5">
+      {/* Filters verdeeld over de balk: week, medewerker en periode. */}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label className="text-sm font-semibold">Week</Label>
+          <div className="flex h-11 items-center justify-between gap-1 rounded-xl border bg-background px-1">
             <Button
               type="button"
               variant="ghost"
-              size="icon-sm"
+              size="icon"
+              className="size-9"
               aria-label="Vorige week"
               onClick={() => setWeek(weekStart ? prevWeek : thisWeek)}
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft className="size-5" />
             </Button>
-            <span className="flex min-w-36 items-center justify-center gap-1.5 px-1 text-sm font-medium whitespace-nowrap">
-              <CalendarDays className="size-3.5 text-muted-foreground" />
+            <span className="flex items-center justify-center gap-2 px-1 text-base font-semibold whitespace-nowrap">
+              <CalendarDays className="size-4 text-muted-foreground" />
               {weekStart ? weekLabel : allWeeks ? "Alle weken" : "Eigen periode"}
             </span>
             <Button
               type="button"
               variant="ghost"
-              size="icon-sm"
+              size="icon"
+              className="size-9"
               aria-label="Volgende week"
               onClick={() => setWeek(weekStart ? nextWeek : thisWeek)}
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight className="size-5" />
             </Button>
           </div>
-          <Button
-            type="button"
-            variant={weekStart === thisWeek ? "secondary" : "outline"}
-            size="sm"
-            onClick={() => setWeek(thisWeek)}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label htmlFor="filterStaff" className="text-sm font-semibold">
+            Medewerker
+          </Label>
+          <Select
+            value={userId || "all"}
+            onValueChange={(value) => setParam("userId", value === "all" ? "" : (value ?? ""))}
           >
-            Deze week
-          </Button>
-          <Button
-            type="button"
-            variant={allWeeks ? "secondary" : "outline"}
-            size="sm"
-            onClick={() => setWeek("alle")}
-          >
-            Alle weken
-          </Button>
+            <SelectTrigger id="filterStaff" className={cn(FIELD, "w-full data-[size=default]:h-11")}>
+              <SelectValue placeholder="Alle medewerkers">
+                {() => staff.find((s) => s.id === userId)?.name ?? "Alle medewerkers"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false} side="bottom" align="start">
+              <SelectItem value="all" className="py-2 pl-3 text-base font-medium">
+                Alle medewerkers
+              </SelectItem>
+              {staff.map((member) => (
+                <SelectItem key={member.id} value={member.id} className="py-2 pl-3 text-base font-medium">
+                  {member.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label htmlFor="filterFrom" className="text-sm font-semibold">
+            Van
+          </Label>
+          <Input
+            id="filterFrom"
+            type="date"
+            value={from}
+            onChange={(e) => setParam("from", e.target.value)}
+            className={cn(FIELD, "block w-full max-w-full overflow-hidden")}
+          />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label htmlFor="filterTo" className="text-sm font-semibold">
+            Tot en met
+          </Label>
+          <Input
+            id="filterTo"
+            type="date"
+            value={to}
+            onChange={(e) => setParam("to", e.target.value)}
+            className={cn(FIELD, "block w-full max-w-full overflow-hidden")}
+          />
         </div>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filterFrom">Van</Label>
-        <Input
-          id="filterFrom"
-          type="date"
-          value={from}
-          onChange={(e) => setParam("from", e.target.value)}
-          className="h-8 w-auto"
-        />
+
+      {/* Snelkeuzes. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <div className="inline-flex items-center gap-1 rounded-xl bg-muted p-1">
+          {(
+            [
+              { label: "Deze week", active: weekStart === thisWeek, onClick: () => setWeek(thisWeek) },
+              { label: "Alle weken", active: allWeeks, onClick: () => setWeek("alle") },
+              { label: "Deze maand", active: false, onClick: selectThisMonth },
+            ] as const
+          ).map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              onClick={option.onClick}
+              className={cn(
+                "h-10 rounded-lg px-4 text-base font-semibold transition-colors",
+                option.active
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        {hasFilters && (
+          <Button
+            type="button"
+            variant="ghost"
+            className={QUICK}
+            onClick={() => router.push(pathname, { scroll: false })}
+          >
+            <X data-icon="inline-start" />
+            Filters wissen
+          </Button>
+        )}
       </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filterTo">Tot en met</Label>
-        <Input
-          id="filterTo"
-          type="date"
-          value={to}
-          onChange={(e) => setParam("to", e.target.value)}
-          className="h-8 w-auto"
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filterStaff">Medewerker</Label>
-        <Select
-          value={userId || "all"}
-          onValueChange={(value) => setParam("userId", value === "all" ? "" : (value ?? ""))}
-        >
-          <SelectTrigger id="filterStaff" size="sm" className="h-8 w-48">
-            <SelectValue placeholder="Alle medewerkers">
-              {() => staff.find((s) => s.id === userId)?.name ?? "Alle medewerkers"}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Alle medewerkers</SelectItem>
-            {staff.map((member) => (
-              <SelectItem key={member.id} value={member.id}>
-                {member.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <Button type="button" variant="outline" size="sm" onClick={selectThisMonth}>
-        Deze maand
-      </Button>
-      {hasFilters && (
-        <Button type="button" variant="ghost" size="sm" onClick={() => router.push(pathname, { scroll: false })}>
-          Filters wissen
-        </Button>
-      )}
     </div>
   );
 }

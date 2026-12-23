@@ -9,6 +9,8 @@ import {
   shiftWeek,
   toDateKey,
 } from "@/lib/dates";
+import { ClipboardList, Users } from "lucide-react";
+import { SectionHeader } from "@/components/inklok/section-header";
 import { TeamStatus } from "@/components/inklok/team-status";
 import { AdminTimeEntryLog } from "@/components/inklok/admin-time-entry-log";
 import { InklokFilters } from "@/components/inklok/inklok-filters";
@@ -67,10 +69,16 @@ export default async function InklokkenPage({
     }),
   ]);
 
+  const clockedInCount = staff.filter((s) => s.timeEntries.length > 0).length;
+
   return (
-    <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Team</h2>
+    <div className="flex flex-col gap-10">
+      <section className="flex flex-col gap-4">
+        <SectionHeader
+          icon={Users}
+          title="Team"
+          subtitle={`${clockedInCount} van ${staff.length} nu ingeklokt`}
+        />
         <TeamStatus
           staff={staff.map((s) => ({
             id: s.id,
@@ -80,8 +88,12 @@ export default async function InklokkenPage({
         />
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Registraties</h2>
+      <section className="flex flex-col gap-4">
+        <SectionHeader
+          icon={ClipboardList}
+          title="Registraties"
+          subtitle={`${recentEntries.length} ${recentEntries.length === 1 ? "registratie" : "registraties"} in deze selectie`}
+        />
         <InklokFilters
           staff={staff.map((s) => ({ id: s.id, name: s.name }))}
           weekStart={weekStart ? toDateKey(weekStart) : null}

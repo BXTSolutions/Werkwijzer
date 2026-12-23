@@ -1,6 +1,5 @@
-import { UserAvatar } from "@/components/ui/user-avatar";
-import { Badge } from "@/components/ui/badge";
 import { formatClockTime } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 
 export type TeamStatusRow = {
   id: string;
@@ -8,26 +7,39 @@ export type TeamStatusRow = {
   openSince: string | null;
 };
 
+/** Eén kaart per medewerker met een duidelijke status: groen als hij of zij nu is ingeklokt. */
 export function TeamStatus({ staff }: { staff: TeamStatusRow[] }) {
   if (staff.length === 0) {
     return <p className="text-sm text-muted-foreground">Nog geen medewerkers.</p>;
   }
 
   return (
-    <div className="grid gap-2 lg:grid-cols-2">
-      {staff.map((member) => (
-        <div key={member.id} className="flex items-center justify-between rounded-md border bg-card p-3">
-          <div className="flex items-center gap-2.5">
-            <UserAvatar name={member.name} />
-            <span className="font-medium">{member.name}</span>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {staff.map((member) => {
+        const active = member.openSince !== null;
+        return (
+          <div
+            key={member.id}
+            className={cn(
+              "flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-colors",
+              active ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/30 dark:bg-emerald-500/10" : "bg-card"
+            )}
+          >
+            <span className="truncate text-base font-semibold">{member.name}</span>
+            <span
+              className={cn(
+                "inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1 text-sm font-medium",
+                active
+                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200"
+                  : "bg-muted text-muted-foreground"
+              )}
+            >
+              <span className={cn("size-2 rounded-full", active ? "bg-emerald-500" : "bg-muted-foreground/40")} />
+              {active ? `Ingeklokt sinds ${formatClockTime(new Date(member.openSince!))}` : "Niet ingeklokt"}
+            </span>
           </div>
-          {member.openSince ? (
-            <Badge>Ingeklokt sinds {formatClockTime(new Date(member.openSince))}</Badge>
-          ) : (
-            <Badge variant="secondary">Niet ingeklokt</Badge>
-          )}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

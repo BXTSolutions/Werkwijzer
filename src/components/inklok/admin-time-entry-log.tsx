@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TimeEntryList, type TimeEntryRow } from "./time-entry-list";
 import { TimeEntryDialog } from "./time-entry-dialog";
+import { AdminEntryTable } from "./admin-entry-table";
 
 export function AdminTimeEntryLog({
   entries,
@@ -19,7 +20,13 @@ export function AdminTimeEntryLog({
 
   return (
     <>
-      <TimeEntryList entries={entries} onSelect={setSelected} />
+      {/* Telefoon: kaarten per registratie; breder scherm: ruime tabel. */}
+      <div className="md:hidden">
+        <TimeEntryList entries={entries} onSelect={setSelected} />
+      </div>
+      <div className="hidden md:block">
+        <AdminEntryTable entries={entries} onSelect={setSelected} />
+      </div>
       {selected && (
         <TimeEntryDialog
           open
