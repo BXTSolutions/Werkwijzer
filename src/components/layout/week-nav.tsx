@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -33,12 +35,26 @@ export function WeekNav({
   todayKey: string;
 }) {
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  // Het gekozen menu-item staat direct in beeld, ook als de pagina nog aan het laden is.
+  const [chosenMode, setChosenMode] = useState<"vandaag" | "week" | null>(null);
   const weekStart = parseDateKey(weekStartKey);
 
-  function go(params: Record<string, string>) {
+  function href(params: Record<string, string>) {
     const query = new URLSearchParams(params).toString();
-    router.push(query ? `${basePath}?${query}` : basePath);
+    return query ? `${basePath}?${query}` : basePath;
   }
+
+  function go(params: Record<string, string>) {
+    startTransition(() => router.push(href(params)));
+  }
+
+  // Alvast laden, zodat wisselen van weergave sneller gaat.
+  useEffect(() => {
+    router.prefetch(basePath);
+    router.prefetch(`${basePath}?dag=${todayKey}`);
+  }, [router, basePath, todayKey]);
+
 
   function step(delta: -1 | 1) {
     if (dayKey) {
@@ -49,7 +65,7 @@ export function WeekNav({
   }
 
   const label = dayKey ? formatDateWithYear(parseDateKey(dayKey)) : formatWeekRangeLabel(weekStart);
-  const mode = dayKey ? "vandaag" : "week";
+  const mode = pending && chosenMode ? chosenMode : dayKey ? "vandaag" : "week";
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -79,18 +95,26 @@ export function WeekNav({
         </Button>
       </div>
 
-      <div className="flex items-center gap-2 sm:ml-auto">
+      <div className={cn("flex items-center gap-2 transition-opacity sm:ml-auto", pending && "opacity-60")}>
         <span className="text-lg font-semibold tracking-tight">Weergave</span>
         <Select
           value={mode}
-          onValueChange={(value) => (value === "vandaag" ? go({ dag: todayKey }) : go({}))}
+          onValueChange={(value) => {
+            setChosenMode(value === "vandaag" ? "vandaag" : "week");
+            if (value === "vandaag") go({ dag: todayKey });
+            else go({});
+          }}
         >
           <SelectTrigger aria-label="Weergave" className="h-11 w-52 px-4 text-lg font-semibold">
             <SelectValue>{(value: string | null) => (value === "vandaag" ? "Vandaag" : "Deze week")}</SelectValue>
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="vandaag">Vandaag</SelectItem>
-            <SelectItem value="week">Deze week</SelectItem>
+          <SelectContent alignItemWithTrigger={false} side="bottom" align="start" className="min-w-52">
+            <SelectItem value="vandaag" className="py-2 pl-3 text-lg font-semibold">
+              Vandaag
+            </SelectItem>
+            <SelectItem value="week" className="py-2 pl-3 text-lg font-semibold">
+              Deze week
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
