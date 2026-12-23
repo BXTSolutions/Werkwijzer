@@ -12,7 +12,6 @@ import {
   Clock,
   FileText,
   Timer,
-  ListTodo,
   PartyPopper,
   type LucideIcon,
 } from "lucide-react";
@@ -27,7 +26,6 @@ const ICONS: Record<IconKey, LucideIcon> = {
   clock: Clock,
   file: FileText,
   timer: Timer,
-  todo: ListTodo,
   workshop: PartyPopper,
 };
 
