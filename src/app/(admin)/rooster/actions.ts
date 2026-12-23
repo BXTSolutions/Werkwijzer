@@ -11,6 +11,7 @@ import {
   parseDateKey,
 } from "@/lib/dates";
 import { createPermanentShift } from "@/lib/permanent-shifts";
+import { removeShiftsDuringLeave } from "@/lib/leave-shifts";
 import { shiftFormSchema } from "@/lib/validation/shift";
 import { leaveFormSchema } from "@/lib/validation/leave";
 
@@ -116,7 +117,7 @@ export async function updateLeavePeriod(
   }
   const data = parsed.data;
 
-  await prisma.leaveRequest.update({
+  const leave = await prisma.leaveRequest.update({
     where: { id: leaveId },
     data: {
       type: data.type,
@@ -127,6 +128,7 @@ export async function updateLeavePeriod(
       reason: data.reason || null,
     },
   });
+  if (leave.status === "APPROVED") await removeShiftsDuringLeave(leave);
 
   revalidatePath("/rooster");
   revalidatePath("/mijn-rooster");

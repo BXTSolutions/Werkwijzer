@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
+import { removeShiftsDuringLeave } from "@/lib/leave-shifts";
 import { parseDateKey } from "@/lib/dates";
 import { leaveFormSchema } from "@/lib/validation/leave";
 
@@ -24,7 +25,7 @@ export async function requestLeave(_prevState: LeaveActionState, formData: FormD
   }
   const data = parsed.data;
 
-  await prisma.leaveRequest.create({
+  const leave = await prisma.leaveRequest.create({
     data: {
       userId: user.id,
       type: data.type,
@@ -37,6 +38,9 @@ export async function requestLeave(_prevState: LeaveActionState, formData: FormD
       status: data.type === "ZIEK" ? "APPROVED" : "PENDING",
     },
   });
+
+  // Een ziekmelding is direct van kracht: geplande diensten op die dagen vervallen.
+  if (leave.status === "APPROVED") await removeShiftsDuringLeave(leave);
 
   revalidatePath("/verlof");
   revalidatePath("/goedkeuringen");

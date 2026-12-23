@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
+import { removeShiftsDuringLeave } from "@/lib/leave-shifts";
 import { approveTimeEntry, rejectTimeEntry } from "@/lib/time-entries";
 
 /** Alleen de schermen verversen die een verlof-/ziekteperiode kunnen tonen. */
@@ -28,10 +29,12 @@ function revalidateTimeEntryPaths() {
 
 export async function approveLeave(leaveId: string) {
   const admin = await requireAdmin();
-  await prisma.leaveRequest.update({
+  const leave = await prisma.leaveRequest.update({
     where: { id: leaveId },
     data: { status: "APPROVED", reviewedById: admin.id, reviewedAt: new Date() },
   });
+  // Geplande diensten op de verlofdagen vervallen; diensten daarvoor en daarna blijven staan.
+  await removeShiftsDuringLeave(leave);
   revalidateLeavePaths();
 }
 
