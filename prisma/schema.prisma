@@ -75,6 +75,8 @@ model User {
   createdPermanentShifts PermanentShift[]   @relation("PermanentShiftCreatedBy")
   timeEntries            TimeEntry[]        @relation("TimeEntryOwner")
   reviewedTimeEntries    TimeEntry[]        @relation("TimeEntryReviewer")
+  packErrors             PackError[]        @relation("PackErrorOwner")
+  createdPackErrors      PackError[]        @relation("PackErrorCreator")
   assignedTodos          Todo[]             @relation("TodoAssignee")
   createdTodos           Todo[]             @relation("TodoCreatedBy")
   completedTodos         Todo[]             @relation("TodoCompletedBy")
@@ -346,4 +348,25 @@ model Notification {
   createdAt DateTime         @default(now())
 
   @@index([userId, read])
+}
+
+/// Pakfout: een fout die een medewerker heeft gemaakt bij het inpakken van een order.
+/// Alleen beheerders leggen ze vast; de medewerker kan ze zelf alleen inzien.
+model PackError {
+  id          String   @id @default(cuid())
+
+  userId      String
+  user        User     @relation("PackErrorOwner", fields: [userId], references: [id], onDelete: Cascade)
+
+  date        DateTime @db.Date
+  description String
+
+  createdById String
+  createdBy   User     @relation("PackErrorCreator", fields: [createdById], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, date])
+  @@index([date])
 }

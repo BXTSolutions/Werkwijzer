@@ -5,7 +5,8 @@ export type IconKey =
   | "clock"
   | "file"
   | "timer"
-  | "workshop";
+  | "workshop"
+  | "package";
 
 export type NavChild = { href: string; label: string };
 
@@ -17,6 +18,7 @@ export const ADMIN_NAV: NavLink[] = [
   { href: "/inklokken", label: "Inklokken", icon: "timer" },
   { href: "/medewerkers", label: "Medewerkers", icon: "users" },
   { href: "/uren", label: "Uren", icon: "clock" },
+  { href: "/pakfouten", label: "Pakfouten", icon: "package" },
   { href: "/workshops", label: "Workshops", icon: "workshop" },
 ];
 
@@ -24,5 +26,6 @@ export const STAFF_NAV: NavLink[] = [
   { href: "/mijn-rooster", label: "Mijn rooster", icon: "calendar" },
   { href: "/mijn-inklok", label: "Inklokken", icon: "timer" },
   { href: "/mijn-uren", label: "Mijn uren", icon: "clock" },
+  { href: "/mijn-pakfouten", label: "Pakfouten", icon: "package" },
   { href: "/verlof", label: "Verlof", icon: "file" },
 ];

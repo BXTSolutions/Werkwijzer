@@ -5,8 +5,8 @@ import { authConfig } from "@/lib/auth.config";
 // Alleen de lichte configuratie (zonder database), zodat de proxy snel opstart.
 const { auth } = NextAuth(authConfig);
 
-const ADMIN_PREFIXES = ["/rooster", "/medewerkers", "/goedkeuringen", "/uren", "/inklokken", "/workshops"];
-const STAFF_PREFIXES = ["/mijn-rooster", "/verlof", "/mijn-inklok", "/mijn-uren"];
+const ADMIN_PREFIXES = ["/rooster", "/medewerkers", "/goedkeuringen", "/uren", "/inklokken", "/pakfouten", "/workshops"];
+const STAFF_PREFIXES = ["/mijn-rooster", "/verlof", "/mijn-inklok", "/mijn-uren", "/mijn-pakfouten"];
 const PUBLIC_PATHS = ["/login"];
 const PUBLIC_PREFIXES = ["/uitnodiging/"];
 

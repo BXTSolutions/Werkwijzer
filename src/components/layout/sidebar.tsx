@@ -13,6 +13,7 @@ import {
   FileText,
   Timer,
   PartyPopper,
+  PackageX,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ const ICONS: Record<IconKey, LucideIcon> = {
   file: FileText,
   timer: Timer,
   workshop: PartyPopper,
+  package: PackageX,
 };
 
 function isActive(pathname: string, href: string) {
