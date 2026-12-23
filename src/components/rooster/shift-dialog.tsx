@@ -290,7 +290,7 @@ export function ShiftDialog({
             {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
           </div>
 
-          <DialogFooter className="flex-col-reverse items-stretch gap-3 border-t bg-muted/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <DialogFooter className="mx-0 mb-0 flex-col-reverse items-stretch gap-3 rounded-none border-t bg-muted/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               {shift && (
                 <>
