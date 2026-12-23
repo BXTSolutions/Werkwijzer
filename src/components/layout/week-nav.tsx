@@ -64,18 +64,18 @@ export function WeekNav({
   const mode = pending && chosenMode ? chosenMode : dayKey ? "vandaag" : "week";
 
   return (
-    <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex items-center gap-2.5">
+    <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr] [&_button]:text-base">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex h-11 items-center gap-2.5">
           <CalendarDays className="size-5 text-muted-foreground" />
-          <span className="text-lg font-semibold tracking-tight whitespace-nowrap">{label}</span>
+          <span className="text-base font-semibold whitespace-nowrap">{label}</span>
         </div>
 
         <div className="flex items-center gap-1">
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon" className="size-11"
             aria-label={dayKey ? "Vorige dag" : "Vorige week"}
             onClick={() => step(-1)}
           >
@@ -84,7 +84,7 @@ export function WeekNav({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon" className="size-11"
             aria-label={dayKey ? "Volgende dag" : "Volgende week"}
             onClick={() => step(1)}
           >
@@ -98,7 +98,7 @@ export function WeekNav({
         role="radiogroup"
         aria-label="Weergave"
         className={cn(
-          "inline-flex items-center gap-1 justify-self-start rounded-xl bg-muted p-1 transition-opacity sm:justify-self-center",
+          "inline-flex h-11 items-center gap-1 justify-self-start rounded-xl bg-muted p-1 transition-opacity sm:justify-self-center",
           pending && "opacity-70"
         )}
       >
@@ -122,7 +122,7 @@ export function WeekNav({
                 else go({});
               }}
               className={cn(
-                "min-w-24 rounded-lg px-5 py-2 text-base font-semibold transition-colors",
+                "h-full min-w-24 rounded-lg px-5 text-base font-semibold transition-colors",
                 selected
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
