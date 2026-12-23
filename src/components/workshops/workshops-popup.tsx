@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { formatDateWithYear, formatWeekRangeLabel, parseDateKey } from "@/lib/dates";
-import { ChevronRight, PartyPopper } from "lucide-react";
+import { ChevronRight, Clock, PartyPopper } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -81,9 +81,14 @@ export function WorkshopsPopup({
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-base font-semibold">{workshop.name}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {workshop.dateLabel}
-                      {workshop.time && ` · ${workshop.time}`}
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                      <span>{workshop.dateLabel}</span>
+                      {workshop.time && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 tabular-nums dark:bg-amber-500/20 dark:text-amber-200">
+                          <Clock className="size-3" />
+                          {workshop.time}
+                        </span>
+                      )}
                     </span>
                   </span>
                   <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
