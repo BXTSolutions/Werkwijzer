@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getAmsterdamToday, getWeekDays, getWeekStart, parseDateKey, toDateKey } from "@/lib/dates";
 import { getStaffColorIndexes } from "@/lib/staff-colors";
+import { withLastStaffAtBottom } from "@/lib/staff-order";
 import { StaffWeekGrid } from "@/components/rooster/staff-week-grid";
 import { WeekNav } from "@/components/layout/week-nav";
 import { CurrentWeekGuard } from "@/components/layout/current-week-guard";
@@ -54,7 +55,7 @@ export default async function MijnRoosterPage({
       <StaffWeekGrid
         weekStartKey={weekStartKey}
         onlyDayKey={dayKey}
-        staff={staff.map((s) => ({ id: s.id, name: s.name, colorIndex: colorIndexes.get(s.id) ?? 0 }))}
+        staff={withLastStaffAtBottom(staff).map((s) => ({ id: s.id, name: s.name, colorIndex: colorIndexes.get(s.id) ?? 0 }))}
         shifts={shifts.map((s) => ({
           id: s.id,
           date: toDateKey(s.date),

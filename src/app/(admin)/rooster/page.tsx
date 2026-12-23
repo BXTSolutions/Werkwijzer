@@ -9,6 +9,7 @@ import {
 } from "@/lib/dates";
 import { materializePermanentShiftsForWeek } from "@/lib/permanent-shifts";
 import { getStaffColorIndexes } from "@/lib/staff-colors";
+import { withLastStaffAtBottom } from "@/lib/staff-order";
 import { RoosterGrid } from "@/components/rooster/rooster-grid";
 import { WorkshopBanner } from "@/components/workshops/workshop-banner";
 import { Button } from "@/components/ui/button";
@@ -92,7 +93,7 @@ export default async function RoosterPage({
       <RoosterGrid
         weekStartKey={weekStartKey}
         onlyDayKey={dayKey}
-        staff={staff.map((s) => ({
+        staff={withLastStaffAtBottom(staff).map((s) => ({
           id: s.id,
           name: s.name,
           contractType: s.contractType,
