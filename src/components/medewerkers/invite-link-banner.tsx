@@ -18,16 +18,16 @@ export function InviteLinkBanner({ path, onDismiss }: { path: string; onDismiss:
   }
 
   return (
-    <div className="flex items-center justify-between gap-4 rounded-md border bg-accent/40 px-4 py-3 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-primary/5 px-5 py-4 text-sm">
       <div className="flex flex-col gap-1">
         <p className="font-medium">Uitnodigingslink klaar — deel deze met de medewerker</p>
         <code className="break-all text-muted-foreground">{url}</code>
       </div>
       <div className="flex shrink-0 gap-2">
-        <Button size="sm" variant="outline" onClick={handleCopy}>
+        <Button variant="outline" onClick={handleCopy} className="h-10 rounded-xl bg-background px-4 text-base font-semibold">
           {copied ? "Gekopieerd!" : "Kopiëren"}
         </Button>
-        <Button size="sm" variant="ghost" onClick={onDismiss}>
+        <Button variant="ghost" onClick={onDismiss} className="h-10 rounded-xl px-4 text-base font-semibold">
           Sluiten
         </Button>
       </div>

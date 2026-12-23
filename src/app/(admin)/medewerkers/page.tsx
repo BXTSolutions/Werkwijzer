@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/db";
-import { StaffTable } from "@/components/medewerkers/staff-table";
-import { AddStaffDialog } from "@/components/medewerkers/add-staff-dialog";
+import { StaffOverview } from "@/components/medewerkers/staff-overview";
 
 export default async function MedewerkersPage() {
   const staff = await prisma.user.findMany({
@@ -10,21 +9,15 @@ export default async function MedewerkersPage() {
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-end">
-        <AddStaffDialog />
-      </div>
-
-      <StaffTable
-        staff={staff.map((s) => ({
-          id: s.id,
-          name: s.name,
-          email: s.email,
-          isActive: s.isActive,
-          contractType: s.contractType,
-          hasAcceptedInvite: !s.invite || s.invite.acceptedAt !== null,
-        }))}
-      />
-    </div>
+    <StaffOverview
+      staff={staff.map((s) => ({
+        id: s.id,
+        name: s.name,
+        email: s.email,
+        isActive: s.isActive,
+        contractType: s.contractType,
+        hasAcceptedInvite: !s.invite || s.invite.acceptedAt !== null,
+      }))}
+    />
   );
 }
