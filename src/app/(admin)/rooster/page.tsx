@@ -11,7 +11,8 @@ import { materializePermanentShiftsForWeek } from "@/lib/permanent-shifts";
 import { getStaffColorIndexes } from "@/lib/staff-colors";
 import { withLastStaffAtBottom } from "@/lib/staff-order";
 import { RoosterGrid } from "@/components/rooster/rooster-grid";
-import { WorkshopBanner } from "@/components/workshops/workshop-banner";
+import { WorkshopChip, type DayWorkshop } from "@/components/workshops/workshop-chip";
+import { formatWorkshopTime } from "@/components/workshops/types";
 import { Button } from "@/components/ui/button";
 import { WeekNav } from "@/components/layout/week-nav";
 import { CurrentWeekGuard } from "@/components/layout/current-week-guard";
@@ -66,6 +67,21 @@ export default async function RoosterPage({
 
   const hasDraft = shifts.some((s) => s.status === "DRAFT");
 
+  // Workshops per dag voor de dagkoppen; wat buiten de getoonde dagen valt (bv. morgen op een
+  // zondag) komt als slanke regel onder de balk.
+  const shownDayKeys = new Set(days.map(toDateKey));
+  const workshopsByDay: Record<string, DayWorkshop[]> = {};
+  const outsideWeek: (DayWorkshop & { dateKey: string })[] = [];
+  const seen = new Set<string>();
+  for (const w of workshops) {
+    if (seen.has(w.id)) continue;
+    seen.add(w.id);
+    const entry = { id: w.id, name: w.name, time: formatWorkshopTime(w.startTime, w.endTime) || null };
+    const key = toDateKey(w.date);
+    if (shownDayKeys.has(key)) (workshopsByDay[key] ??= []).push(entry);
+    else outsideWeek.push({ ...entry, dateKey: key });
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <CurrentWeekGuard
@@ -74,7 +90,6 @@ export default async function RoosterPage({
         todayKey={toDateKey(today)}
         explicitWeek={Boolean(params.week)}
       />
-      <WorkshopBanner workshops={workshops} today={today} />
 
       <WeekNav
         basePath="/rooster"
@@ -93,9 +108,21 @@ export default async function RoosterPage({
         </form>
       </WeekNav>
 
+      {outsideWeek.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          {outsideWeek.map((w) => (
+            <span key={w.id} className="inline-flex items-center gap-1.5">
+              Workshop {w.dateKey === toDateKey(addUTCDays(today, 1)) ? "morgen" : w.dateKey}:
+              <WorkshopChip workshop={w} />
+            </span>
+          ))}
+        </div>
+      )}
+
       <RoosterGrid
         weekStartKey={weekStartKey}
         onlyDayKey={dayKey}
+        workshopsByDay={workshopsByDay}
         staff={withLastStaffAtBottom(staff).map((s) => ({
           id: s.id,
           name: s.name,
