@@ -125,7 +125,7 @@ export function RoosterGrid({
         <table className="w-full min-w-[960px] border-collapse text-sm">
           <thead>
             <tr className="border-b">
-              <th className="w-44 border-r bg-muted/30 px-4 py-3.5 text-left text-sm font-semibold">
+              <th className="w-52 border-r bg-muted/30 px-4 py-3.5 text-left text-sm font-semibold">
                 Medewerkers
               </th>
               {days.map((day) => {
@@ -134,7 +134,7 @@ export function RoosterGrid({
                   <th
                     key={day.toISOString()}
                     className={cn(
-                      "min-w-[8.5rem] border-r bg-muted/30 px-4 py-3.5 text-left text-sm font-semibold last:border-r-0",
+                      "min-w-[8rem] border-r bg-muted/30 px-4 py-3.5 text-left text-sm font-semibold last:border-r-0",
                       today && "bg-primary/10 text-primary"
                     )}
                   >
