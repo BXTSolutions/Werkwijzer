@@ -1,7 +1,14 @@
 import { formatTime, getAmsterdamInstant, toDateKey } from "@/lib/dates";
 
-export function shiftHours(startTime: Date, endTime: Date, breakMinutes: number): number {
-  const minutes = (endTime.getTime() - startTime.getTime()) / 60000 - breakMinutes;
+/** `hoursBreakMinutes` is de pauze die de beheerder bij het beoordelen invoerde: die gaat
+ * alleen van de gewerkte uren af, het rooster toont de volledige tijden. */
+export function shiftHours(
+  startTime: Date,
+  endTime: Date,
+  breakMinutes: number,
+  hoursBreakMinutes = 0
+): number {
+  const minutes = (endTime.getTime() - startTime.getTime()) / 60000 - breakMinutes - hoursBreakMinutes;
   return Math.max(0, minutes) / 60;
 }
 

@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { addUTCDays, formatDayLabel, getAmsterdamToday, getWeekStart, parseDateKey } from "@/lib/dates";
-import { formatDuration, hasShiftEnded, shiftHours } from "@/lib/hours";
+import { durationHours, formatDuration, hasShiftEnded, shiftHours } from "@/lib/hours";
 import { Clock } from "lucide-react";
 import { SectionHeader } from "@/components/inklok/section-header";
 import { PeriodFilter } from "@/components/layout/period-filter";
@@ -26,7 +26,7 @@ export default async function MijnUrenPage({
   const shifts = allShifts.filter(hasShiftEnded);
 
   const totalHours = shifts.reduce(
-    (sum, shift) => sum + shiftHours(shift.startTime, shift.endTime, shift.breakMinutes),
+    (sum, shift) => sum + shiftHours(shift.startTime, shift.endTime, shift.breakMinutes, shift.hoursBreakMinutes),
     0
   );
 
@@ -60,7 +60,12 @@ export default async function MijnUrenPage({
               <tr key={shift.id} className="border-b transition-colors last:border-b-0 hover:bg-primary/5">
                 <td className="px-5 py-4 text-base font-semibold">{formatDayLabel(shift.date)}</td>
                 <td className="px-5 py-4 text-right text-base font-medium tabular-nums">
-                  {formatDuration(shiftHours(shift.startTime, shift.endTime, shift.breakMinutes))}
+                  {formatDuration(shiftHours(shift.startTime, shift.endTime, shift.breakMinutes, shift.hoursBreakMinutes))}
+                  {shift.hoursBreakMinutes > 0 && (
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      Rooster {formatDuration(durationHours(shift.startTime, shift.endTime) - shift.breakMinutes / 60)} − pauze {shift.hoursBreakMinutes} min
+                    </span>
+                  )}
                 </td>
               </tr>
             ))}

@@ -17,7 +17,8 @@ export function TimeEntryApprovalList({
   onApprove: (
     entryId: string,
     correctionMinutes: number,
-    reviewNote: string | null
+    reviewNote: string | null,
+    breakMinutes: number
   ) => Promise<{ error?: string } | undefined>;
   onReject: (entryId: string) => Promise<void>;
 }) {

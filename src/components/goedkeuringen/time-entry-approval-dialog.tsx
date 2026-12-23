@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ClipboardCheck, Trash2 } from "lucide-react";
+import { ClipboardCheck, Coffee, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatClockDayLabel, formatClockTime } from "@/lib/dates";
 import { durationHours, formatDuration } from "@/lib/hours";
@@ -40,12 +40,15 @@ export function TimeEntryApprovalDialog({
   onApprove: (
     entryId: string,
     correctionMinutes: number,
-    reviewNote: string | null
+    reviewNote: string | null,
+    breakMinutes: number
   ) => Promise<{ error?: string } | undefined>;
   onReject: (entryId: string) => Promise<void>;
 }) {
   const [correctionMinutes, setCorrectionMinutes] = useState("0");
   const [reviewNote, setReviewNote] = useState("");
+  const [breakOn, setBreakOn] = useState(false);
+  const [breakMinutes, setBreakMinutes] = useState("30");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [confirmReject, setConfirmReject] = useState(false);
@@ -56,11 +59,13 @@ export function TimeEntryApprovalDialog({
   const clockOut = new Date(entry.clockOut);
   const correction = Number(correctionMinutes) || 0;
   const adjustedEnd = new Date(clockOut.getTime() + correction * 60_000);
+  const pause = breakOn ? Math.max(0, Math.round(Number(breakMinutes) || 0)) : 0;
+  const workedHours = Math.max(0, durationHours(clockIn, adjustedEnd) - pause / 60);
 
   async function handleApprove() {
     setError(null);
     setPending(true);
-    const result = await onApprove(entry.id, correction, reviewNote.trim() || null);
+    const result = await onApprove(entry.id, correction, reviewNote.trim() || null, pause);
     setPending(false);
     if (result?.error) {
       setError(result.error);
@@ -156,7 +161,7 @@ export function TimeEntryApprovalDialog({
           <div className="flex shrink-0 flex-col items-end">
             <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Gewerkt</span>
             <span className="text-lg font-semibold tabular-nums">
-              {formatDuration(durationHours(clockIn, adjustedEnd))}
+              {formatDuration(workedHours)}
             </span>
           </div>
         </DialogHeader>
@@ -200,6 +205,41 @@ export function TimeEntryApprovalDialog({
                 Positief = erbij, negatief = eraf. Nieuwe eindtijd:{" "}
                 <span className="font-semibold text-foreground">{formatClockTime(adjustedEnd)}</span>
               </p>
+
+              {/* Pauze: gaat alleen van de gewerkte uren af, niet van de tijden in het rooster. */}
+              <button
+                type="button"
+                onClick={() => setBreakOn((v) => !v)}
+                aria-pressed={breakOn}
+                className={cn(
+                  "mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border text-base font-semibold transition-colors",
+                  breakOn
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-input bg-background text-foreground hover:bg-muted"
+                )}
+              >
+                <Coffee className="size-5" />
+                Pauze
+              </button>
+              {breakOn && (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="breakMinutes" className="text-sm font-semibold">
+                    Pauze (minuten)
+                  </Label>
+                  <Input
+                    id="breakMinutes"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={breakMinutes}
+                    onChange={(e) => setBreakMinutes(e.target.value)}
+                    className="block h-12 w-full max-w-full overflow-hidden rounded-xl px-4 text-base font-medium"
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    Gaat alleen van de gewerkte uren af. In het rooster blijft de tijd staan.
+                  </p>
+                </div>
+              )}
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="reviewNote" className="text-sm font-semibold">

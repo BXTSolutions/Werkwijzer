@@ -50,10 +50,11 @@ export async function rejectLeave(leaveId: string) {
 export async function approveTimeEntryRequest(
   entryId: string,
   correctionMinutes: number,
-  reviewNote: string | null
+  reviewNote: string | null,
+  breakMinutes = 0
 ) {
   const admin = await requireAdmin();
-  const result = await approveTimeEntry(entryId, admin.id, correctionMinutes, reviewNote);
+  const result = await approveTimeEntry(entryId, admin.id, correctionMinutes, reviewNote, breakMinutes);
   revalidateTimeEntryPaths();
   return result;
 }

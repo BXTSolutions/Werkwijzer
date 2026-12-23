@@ -49,11 +49,15 @@ export async function approveTimeEntry(
   entryId: string,
   adminId: string,
   correctionMinutes: number,
-  reviewNote: string | null
+  reviewNote: string | null,
+  hoursBreakMinutes = 0
 ) {
   const entry = await prisma.timeEntry.findUnique({ where: { id: entryId } });
   if (!entry || !entry.clockOut) return { error: "Registratie is niet compleet." as const };
 
+  if (!Number.isInteger(hoursBreakMinutes) || hoursBreakMinutes < 0) {
+    return { error: "Pauze moet een geldig aantal minuten zijn." as const };
+  }
   const adjustedClockOut = new Date(entry.clockOut.getTime() + correctionMinutes * 60_000);
   if (adjustedClockOut <= entry.clockIn) {
     return { error: "De aangepaste eindtijd moet na de inkloktijd liggen." as const };
@@ -78,6 +82,7 @@ export async function approveTimeEntry(
         endTime: newEndTime,
         correctionMinutes,
         correctionNote: reviewNote,
+        hoursBreakMinutes,
       },
     });
   } else {
@@ -94,6 +99,7 @@ export async function approveTimeEntry(
         createdById: adminId,
         correctionMinutes,
         correctionNote: reviewNote,
+        hoursBreakMinutes,
       },
     });
     shiftId = created.id;

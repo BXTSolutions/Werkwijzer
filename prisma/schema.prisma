@@ -115,6 +115,9 @@ model Shift {
   /// Gezet wanneer deze dienst automatisch is bijgewerkt via een goedgekeurde inkloktijd.
   correctionMinutes Int?
   correctionNote    String?
+  /// Pauze die bij het beoordelen van een inkloktijd is ingevoerd. Gaat alleen van de gewerkte
+  /// uren (Uren / Mijn uren) af; de tijden in het rooster blijven ongewijzigd.
+  hoursBreakMinutes Int @default(0)
 
   timeEntries   TimeEntry[]
 

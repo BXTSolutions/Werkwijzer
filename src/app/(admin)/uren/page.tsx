@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { addUTCDays, formatDayLabel, getAmsterdamToday, getWeekStart, parseDateKey } from "@/lib/dates";
-import { formatDuration, hasShiftEnded, shiftHours } from "@/lib/hours";
+import { durationHours, formatDuration, hasShiftEnded, shiftHours } from "@/lib/hours";
 import { UrenFilters } from "@/components/uren/uren-filters";
 import { GoedkeuringenSection } from "@/components/goedkeuringen/goedkeuringen-section";
 import { Clock, UserRound } from "lucide-react";
@@ -31,7 +31,7 @@ export default async function UrenPage({
   const hoursByUser = new Map<string, number>();
   for (const shift of shifts) {
     if (!shift.assignedUserId) continue;
-    const hours = shiftHours(shift.startTime, shift.endTime, shift.breakMinutes);
+    const hours = shiftHours(shift.startTime, shift.endTime, shift.breakMinutes, shift.hoursBreakMinutes);
     hoursByUser.set(shift.assignedUserId, (hoursByUser.get(shift.assignedUserId) ?? 0) + hours);
   }
 
@@ -40,7 +40,7 @@ export default async function UrenPage({
     ? shifts.filter((shift) => shift.assignedUserId === selectedStaff.id)
     : [];
   const selectedTotalHours = selectedShifts.reduce(
-    (sum, shift) => sum + shiftHours(shift.startTime, shift.endTime, shift.breakMinutes),
+    (sum, shift) => sum + shiftHours(shift.startTime, shift.endTime, shift.breakMinutes, shift.hoursBreakMinutes),
     0
   );
 
@@ -122,7 +122,12 @@ export default async function UrenPage({
                   <tr key={shift.id} className="border-b last:border-b-0 transition-colors hover:bg-primary/5">
                     <td className="px-5 py-4 text-base font-semibold">{formatDayLabel(shift.date)}</td>
                     <td className="px-5 py-4 text-right text-base font-medium tabular-nums">
-                      {formatDuration(shiftHours(shift.startTime, shift.endTime, shift.breakMinutes))}
+                      {formatDuration(shiftHours(shift.startTime, shift.endTime, shift.breakMinutes, shift.hoursBreakMinutes))}
+                      {shift.hoursBreakMinutes > 0 && (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          Rooster {formatDuration(durationHours(shift.startTime, shift.endTime) - shift.breakMinutes / 60)} − pauze {shift.hoursBreakMinutes} min
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
