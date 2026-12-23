@@ -290,7 +290,8 @@ export function ShiftDialog({
             {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
           </div>
 
-          <DialogFooter className="mx-0 mb-0 flex-col-reverse items-stretch gap-3 rounded-none border-t bg-muted/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
+            <div className="flex min-h-24 flex-col-reverse items-stretch gap-3 px-8 py-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               {shift && (
                 <>
@@ -333,6 +334,7 @@ export function ShiftDialog({
               >
                 {pending ? "Opslaan…" : "Opslaan"}
               </Button>
+            </div>
             </div>
           </DialogFooter>
         </form>
