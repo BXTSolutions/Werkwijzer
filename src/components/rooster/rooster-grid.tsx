@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import {
-  getMonthShort,
   getWeekDays,
   getWeekdayShort,
   isToday,
@@ -12,12 +11,9 @@ import {
   formatDayLabel,
 } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { UserAvatar } from "@/components/ui/user-avatar";
-import { ContractTypeBadge } from "@/components/ui/contract-type-badge";
 import { ShiftDialog } from "./shift-dialog";
 import { LeaveDialog } from "./leave-dialog";
 import { LeaveBlock, ShiftBlock } from "./shift-block";
-import { staffPalette } from "./staff-colors";
 import type { LeavePeriod, ShiftItem, StaffRow } from "./types";
 
 export function RoosterGrid({
@@ -61,7 +57,7 @@ export function RoosterGrid({
   const mobileDateKey = toDateKey(mobileDay);
 
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="overflow-hidden rounded-xl border bg-card">
       {/* Mobiel: dagkiezer + Ã©Ã©n dag als lijst, zodat er niet gescrold hoeft te worden. */}
       <div className="md:hidden">
         <div className="flex gap-1 overflow-x-auto border-b p-2">
@@ -97,15 +93,7 @@ export function RoosterGrid({
             const leave = leaveFor(member.id, mobileDateKey);
             return (
               <div key={member.id} className="flex items-center gap-2 p-2.5">
-                <UserAvatar
-                  name={member.name}
-                  colorClass={staffPalette(member.colorIndex).avatar}
-                  className="shrink-0"
-                />
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-sm font-medium">{member.name}</span>
-                  <ContractTypeBadge contractType={member.contractType ?? null} />
-                </div>
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{member.name}</span>
                 <div className="flex w-36 shrink-0 flex-col items-stretch gap-1">
                   {leave && <LeaveBlock leave={leave} onClick={() => setSelectedLeave(leave)} />}
                   {cellShifts.map((shift) => (
@@ -137,8 +125,8 @@ export function RoosterGrid({
         <table className="w-full min-w-[960px] border-collapse text-sm">
           <thead>
             <tr className="border-b">
-              <th className="w-52 border-r p-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Medewerker
+              <th className="w-44 border-r bg-muted/30 px-4 py-3.5 text-left text-sm font-semibold">
+                Medewerkers
               </th>
               {days.map((day) => {
                 const today = isToday(day);
@@ -146,17 +134,11 @@ export function RoosterGrid({
                   <th
                     key={day.toISOString()}
                     className={cn(
-                      "min-w-[128px] border-r p-2 text-left align-top last:border-r-0",
-                      today && "bg-primary/5"
+                      "min-w-[8.5rem] border-r bg-muted/30 px-4 py-3.5 text-left text-sm font-semibold last:border-r-0",
+                      today && "bg-primary/10 text-primary"
                     )}
                   >
-                    <div className="text-[11px] font-semibold tracking-wide text-muted-foreground">
-                      {getWeekdayShort(day)}
-                    </div>
-                    <div className={cn("text-lg font-semibold leading-tight", today ? "text-primary" : "text-foreground")}>
-                      {day.getUTCDate()}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">{getMonthShort(day)}</div>
+                    {formatDayLabel(day)}
                   </th>
                 );
               })}
@@ -165,14 +147,8 @@ export function RoosterGrid({
           <tbody>
             {staff.map((member) => (
               <tr key={member.id} className="border-b last:border-b-0">
-                <td className="border-r p-2 align-top">
-                  <div className="flex items-center gap-2">
-                    <UserAvatar name={member.name} colorClass={staffPalette(member.colorIndex).avatar} />
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="truncate font-medium">{member.name}</span>
-                      <ContractTypeBadge contractType={member.contractType ?? null} />
-                    </div>
-                  </div>
+                <td className="border-r px-4 py-3 align-middle">
+                  <span className="text-sm font-semibold">{member.name}</span>
                 </td>
                 {days.map((day) => {
                   const dateKey = toDateKey(day);
@@ -184,9 +160,9 @@ export function RoosterGrid({
                   return (
                     <td
                       key={dateKey}
-                      className={cn("border-r p-1 align-top last:border-r-0", today && "bg-primary/5")}
+                      className={cn("border-r p-2 align-top last:border-r-0", today && "bg-primary/5")}
                     >
-                      <div className="group relative flex min-h-12 flex-col gap-1">
+                      <div className="group relative flex min-h-14 flex-col gap-1.5">
                         {leave && <LeaveBlock leave={leave} onClick={() => setSelectedLeave(leave)} />}
                         {cellShifts.map((shift) => (
                           <ShiftBlock
@@ -202,7 +178,7 @@ export function RoosterGrid({
                             type="button"
                             onClick={addShift}
                             aria-label="Dienst toevoegen"
-                            className="flex min-h-12 w-full flex-1 items-center justify-center rounded-md border border-dashed border-transparent text-muted-foreground/60 transition-colors hover:border-border hover:bg-accent/40 hover:text-foreground"
+                            className="flex min-h-14 w-full flex-1 items-center justify-center rounded-lg border border-dashed border-transparent text-muted-foreground/60 transition-colors hover:border-border hover:bg-accent/40 hover:text-foreground"
                           >
                             <Plus className="size-4" strokeWidth={2} />
                           </button>

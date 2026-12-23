@@ -31,13 +31,13 @@ export function ShiftBlock({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full flex-col gap-0.5 rounded-md border-l-4 px-2 py-1 text-left shadow-xs transition-shadow hover:shadow-md",
+        "flex min-h-14 w-full flex-col justify-center gap-0.5 rounded-lg border-l-[3px] px-3 py-2 text-left transition-shadow hover:shadow-md",
         staffPalette(colorIndex).block,
         draft && "opacity-65",
         className
       )}
     >
-      <span className="text-xs leading-tight font-semibold whitespace-nowrap">
+      <span className="text-sm leading-tight font-semibold whitespace-nowrap">
         {formatTime(start)} - {formatTime(end)}
       </span>
       <span className="flex items-center gap-1 text-[11px] leading-tight whitespace-nowrap opacity-70">
@@ -62,13 +62,13 @@ export function LeaveBlock({
   className?: string;
 }) {
   const classes = cn(
-    "flex w-full flex-col gap-0.5 rounded-md px-2 py-1 text-left text-white shadow-xs",
+    "flex min-h-14 w-full flex-col justify-center gap-0.5 rounded-lg px-3 py-2 text-left text-white",
     onClick && "transition-shadow hover:shadow-md",
     className
   );
   const content = (
     <>
-      <span className="text-xs leading-tight font-semibold">{LEAVE_LABEL[leave.type]}</span>
+      <span className="text-sm leading-tight font-semibold">{LEAVE_LABEL[leave.type]}</span>
       <span className="text-[11px] leading-tight opacity-85">
         {leave.startTime && leave.endTime ? `${leave.startTime} - ${leave.endTime}` : "Hele dag"}
       </span>
