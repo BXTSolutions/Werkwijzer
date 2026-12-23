@@ -14,13 +14,11 @@ import { cn } from "@/lib/utils";
 import { ShiftDialog } from "./shift-dialog";
 import { LeaveDialog } from "./leave-dialog";
 import { LeaveBlock, ShiftBlock } from "./shift-block";
-import { WorkshopChip, WorkshopChips, type DayWorkshop } from "@/components/workshops/workshop-chip";
 import type { LeavePeriod, ShiftItem, StaffRow } from "./types";
 
 export function RoosterGrid({
   weekStartKey,
   onlyDayKey = null,
-  workshopsByDay = {},
   staff,
   shifts,
   leavePeriods = [],
@@ -28,8 +26,6 @@ export function RoosterGrid({
   weekStartKey: string;
   /** Alleen deze dag tonen (dagweergave) in plaats van de hele week. */
   onlyDayKey?: string | null;
-  /** Workshops per dag (YYYY-MM-DD), getoond als kleine melding in de dagkop. */
-  workshopsByDay?: Record<string, DayWorkshop[]>;
   staff: StaffRow[];
   shifts: ShiftItem[];
   leavePeriods?: LeavePeriod[];
@@ -92,21 +88,10 @@ export function RoosterGrid({
                   {getWeekdayShort(day)}
                 </span>
                 <span className="text-sm font-semibold leading-tight">{day.getUTCDate()}</span>
-                {(workshopsByDay[toDateKey(day)] ?? []).length > 0 && (
-                  <span className="mt-0.5 size-1.5 rounded-full bg-amber-500" aria-label="Workshop" />
-                )}
               </button>
             );
           })}
         </div>
-
-        {(workshopsByDay[mobileDateKey] ?? []).length > 0 && (
-          <div className="flex flex-wrap gap-1.5 border-b px-3 py-2">
-            {(workshopsByDay[mobileDateKey] ?? []).map((workshop) => (
-              <WorkshopChip key={workshop.id} workshop={workshop} className="max-w-full" />
-            ))}
-          </div>
-        )}
 
         <div className="flex flex-col divide-y">
           {staff.map((member) => {
@@ -159,10 +144,7 @@ export function RoosterGrid({
                       today && "bg-primary/10 text-primary"
                     )}
                   >
-                    <div className="flex flex-col items-start gap-1">
-                      <span>{formatDayLabel(day)}</span>
-                      <WorkshopChips workshops={workshopsByDay[toDateKey(day)] ?? []} />
-                    </div>
+                    {formatDayLabel(day)}
                   </th>
                 );
               })}

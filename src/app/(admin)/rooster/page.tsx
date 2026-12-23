@@ -1,7 +1,11 @@
 import { prisma } from "@/lib/db";
 import {
   addUTCDays,
+  formatDateWithYear,
+  formatDayLabel,
+  formatWeekRangeLabel,
   getAmsterdamToday,
+  getMonthShort,
   getWeekDays,
   getWeekStart,
   parseDateKey,
@@ -11,7 +15,7 @@ import { materializePermanentShiftsForWeek } from "@/lib/permanent-shifts";
 import { getStaffColorIndexes } from "@/lib/staff-colors";
 import { withLastStaffAtBottom } from "@/lib/staff-order";
 import { RoosterGrid } from "@/components/rooster/rooster-grid";
-import { WorkshopChip, type DayWorkshop } from "@/components/workshops/workshop-chip";
+import { WorkshopsPopup, type PopupWorkshop } from "@/components/workshops/workshops-popup";
 import { formatWorkshopTime } from "@/components/workshops/types";
 import { Button } from "@/components/ui/button";
 import { WeekNav } from "@/components/layout/week-nav";
@@ -67,21 +71,22 @@ export default async function RoosterPage({
 
   const hasDraft = shifts.some((s) => s.status === "DRAFT");
 
-  // Workshops per dag voor de dagkoppen; wat buiten de getoonde dagen valt (bv. morgen op een
-  // zondag) komt als slanke regel onder de balk.
-  const shownDayKeys = new Set(days.map(toDateKey));
-  const workshopsByDay: Record<string, DayWorkshop[]> = {};
-  const outsideWeek: (DayWorkshop & { dateKey: string })[] = [];
+  // Workshops van deze periode voor de knop "Workshops!" (gesorteerd op datum, zonder dubbelen).
   const seen = new Set<string>();
+  const workshopList: PopupWorkshop[] = [];
   for (const w of workshops) {
     if (seen.has(w.id)) continue;
+    if (dayKey && toDateKey(w.date) !== dayKey) continue; // dagweergave: alleen die dag
     seen.add(w.id);
-    const entry = { id: w.id, name: w.name, time: formatWorkshopTime(w.startTime, w.endTime) || null };
-    const key = toDateKey(w.date);
-    if (shownDayKeys.has(key)) (workshopsByDay[key] ??= []).push(entry);
-    else outsideWeek.push({ ...entry, dateKey: key });
+    workshopList.push({
+      id: w.id,
+      name: w.name,
+      dateLabel: formatDayLabel(w.date),
+      day: w.date.getUTCDate(),
+      month: getMonthShort(w.date),
+      time: formatWorkshopTime(w.startTime, w.endTime) || null,
+    });
   }
-
   return (
     <div className="flex flex-col gap-3">
       <CurrentWeekGuard
@@ -96,6 +101,12 @@ export default async function RoosterPage({
         weekStartKey={weekStartKey}
         dayKey={dayKey}
         todayKey={toDateKey(today)}
+        afterLabel={
+          <WorkshopsPopup
+            workshops={workshopList}
+            periodLabel={dayKey ? formatDateWithYear(parseDateKey(dayKey)) : formatWeekRangeLabel(weekStart)}
+          />
+        }
       >
         <form action={publishWeek.bind(null, weekStartKey)} className="w-full sm:w-auto">
           <Button
@@ -108,21 +119,9 @@ export default async function RoosterPage({
         </form>
       </WeekNav>
 
-      {outsideWeek.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          {outsideWeek.map((w) => (
-            <span key={w.id} className="inline-flex items-center gap-1.5">
-              Workshop {w.dateKey === toDateKey(addUTCDays(today, 1)) ? "morgen" : w.dateKey}:
-              <WorkshopChip workshop={w} />
-            </span>
-          ))}
-        </div>
-      )}
-
       <RoosterGrid
         weekStartKey={weekStartKey}
         onlyDayKey={dayKey}
-        workshopsByDay={workshopsByDay}
         staff={withLastStaffAtBottom(staff).map((s) => ({
           id: s.id,
           name: s.name,

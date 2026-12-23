@@ -20,6 +20,7 @@ export function WeekNav({
   weekStartKey,
   dayKey,
   todayKey,
+  afterLabel,
   children,
 }: {
   basePath: string;
@@ -27,6 +28,8 @@ export function WeekNav({
   /** Alleen deze dag tonen (dagweergave); null = hele week. */
   dayKey: string | null;
   todayKey: string;
+  /** Staat direct naast de periode (bv. de knop Workshops). */
+  afterLabel?: React.ReactNode;
   /** Staat rechts in de balk (bv. de knop Publiceren). */
   children?: React.ReactNode;
 }) {
@@ -64,8 +67,8 @@ export function WeekNav({
   const mode = pending && chosenMode ? chosenMode : dayKey ? "vandaag" : "week";
 
   return (
-    <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr] [&_button]:text-base">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 [&_button]:text-base">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 lg:flex-nowrap">
         <div className="flex h-11 items-center gap-2.5">
           <CalendarDays className="size-5 text-muted-foreground" />
           <span className="text-base font-semibold whitespace-nowrap">{label}</span>
@@ -91,6 +94,7 @@ export function WeekNav({
             <ChevronRight className="size-5" />
           </Button>
         </div>
+        {afterLabel}
       </div>
 
       {/* Midden: Dag / Week als twee knoppen naast elkaar. */}
@@ -98,7 +102,7 @@ export function WeekNav({
         role="radiogroup"
         aria-label="Weergave"
         className={cn(
-          "inline-flex h-11 items-center gap-1 justify-self-start rounded-xl bg-muted p-1 transition-opacity sm:justify-self-center",
+          "inline-flex h-11 items-center gap-1 rounded-xl bg-muted p-1 transition-opacity sm:mx-auto",
           pending && "opacity-70"
         )}
       >
@@ -134,7 +138,7 @@ export function WeekNav({
         })}
       </div>
 
-      <div className="flex items-center sm:justify-end">{children}</div>
+      <div className="flex items-center">{children}</div>
     </div>
   );
 }
