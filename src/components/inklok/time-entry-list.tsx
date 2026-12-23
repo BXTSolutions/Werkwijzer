@@ -58,7 +58,7 @@ export function TimeEntryList({
               key={entry.id}
               onClick={onSelect ? () => onSelect(entry) : undefined}
               className={cn(
-                "flex flex-col gap-2 rounded-xl border bg-card p-3",
+                "flex flex-col gap-3 rounded-2xl border bg-card p-4",
                 onSelect && "cursor-pointer"
               )}
             >
@@ -99,7 +99,7 @@ export function TimeEntryList({
               {!entry.status && clockOut && onSubmit && (
                 <Button
                   type="button"
-                  className="w-full"
+                  className="h-11 w-full rounded-xl text-base font-semibold"
                   onClick={(e) => {
                     e.stopPropagation();
                     onSubmit(entry.id);

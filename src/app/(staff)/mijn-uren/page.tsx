@@ -2,15 +2,9 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { addUTCDays, formatDayLabel, getAmsterdamToday, getWeekStart, parseDateKey } from "@/lib/dates";
 import { formatDuration, hasShiftEnded, shiftHours } from "@/lib/hours";
+import { Clock } from "lucide-react";
+import { SectionHeader } from "@/components/inklok/section-header";
 import { PeriodFilter } from "@/components/layout/period-filter";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 export default async function MijnUrenPage({
   searchParams,
@@ -36,45 +30,49 @@ export default async function MijnUrenPage({
     0
   );
 
+  const head = "px-5 py-3.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase";
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <SectionHeader
+        icon={Clock}
+        title="Mijn uren"
+        subtitle={`${formatDayLabel(from)} t/m ${formatDayLabel(to)}`}
+      />
+
       <PeriodFilter />
 
-      <p className="text-sm text-muted-foreground">
-        {formatDayLabel(from)} t/m {formatDayLabel(to)}
-      </p>
-
-      <div className="rounded-xl border bg-card p-6">
-        <p className="text-sm text-muted-foreground">Totaal gewerkt</p>
-        <p className="text-3xl font-semibold">{formatDuration(totalHours)}</p>
+      <div className="flex items-center justify-between rounded-2xl border bg-card px-6 py-5">
+        <span className="text-base text-muted-foreground">Totaal gewerkt</span>
+        <span className="text-3xl font-semibold tracking-tight">{formatDuration(totalHours)}</span>
       </div>
 
-      <div className="rounded-md border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Datum</TableHead>
-              <TableHead>Uren</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+      <div className="overflow-hidden rounded-2xl border bg-card">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="border-b bg-muted/40">
+              <th className={head}>Datum</th>
+              <th className={`${head} text-right`}>Uren</th>
+            </tr>
+          </thead>
+          <tbody>
             {shifts.map((shift) => (
-              <TableRow key={shift.id}>
-                <TableCell className="font-medium">{formatDayLabel(shift.date)}</TableCell>
-                <TableCell>
+              <tr key={shift.id} className="border-b transition-colors last:border-b-0 hover:bg-primary/5">
+                <td className="px-5 py-4 text-base font-semibold">{formatDayLabel(shift.date)}</td>
+                <td className="px-5 py-4 text-right text-base font-medium tabular-nums">
                   {formatDuration(shiftHours(shift.startTime, shift.endTime, shift.breakMinutes))}
-                </TableCell>
-              </TableRow>
+                </td>
+              </tr>
             ))}
             {shifts.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={2} className="text-center text-muted-foreground">
+              <tr>
+                <td colSpan={2} className="px-5 py-10 text-center text-base text-muted-foreground">
                   Geen gepubliceerde diensten in deze periode.
-                </TableCell>
-              </TableRow>
+                </td>
+              </tr>
             )}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { formatClockTime } from "@/lib/dates";
 
 type ClockActionResult = { error?: string; entry?: { clockIn: string; clockOut: string | null } };
@@ -38,30 +39,36 @@ export function ClockButton({
   const isClockedIn = clockIn !== null;
 
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border bg-card p-6 text-center">
+    <div
+      className={cn(
+        "flex flex-col items-center gap-5 rounded-2xl border p-8 text-center transition-colors",
+        isClockedIn
+          ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/30 dark:bg-emerald-500/10"
+          : "bg-card"
+      )}
+    >
       <span
-        className={
-          "flex size-12 items-center justify-center rounded-full " +
-          (isClockedIn ? "bg-emerald-500/15 text-emerald-600" : "bg-muted text-muted-foreground")
-        }
+        className={cn(
+          "flex size-16 items-center justify-center rounded-2xl",
+          isClockedIn ? "bg-emerald-500 text-white" : "bg-primary/10 text-primary"
+        )}
       >
-        <Clock className="size-6" />
+        <Clock className="size-8" />
       </span>
-      <div>
-        <p className="font-medium">
+      <div className="flex flex-col gap-1">
+        <p className="text-2xl font-semibold tracking-tight">
           {isClockedIn ? `Ingeklokt sinds ${formatClockTime(new Date(clockIn!))}` : "Niet ingeklokt"}
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           {isClockedIn ? "Klik om je dienst te beëindigen" : "Klik om je dienst te starten"}
         </p>
       </div>
       <Button
         type="button"
-        size="lg"
         variant={isClockedIn ? "destructive" : "default"}
         disabled={pending}
         onClick={handleClick}
-        className="w-full sm:w-auto"
+        className="h-14 w-full rounded-xl px-10 text-lg font-semibold sm:w-auto"
       >
         {pending ? "Bezig…" : isClockedIn ? "Uitklokken" : "Inklokken"}
       </Button>

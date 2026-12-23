@@ -1,4 +1,6 @@
+import { ClipboardList } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { SectionHeader } from "@/components/inklok/section-header";
 import { requireStaff } from "@/lib/permissions";
 import { ClockButton } from "@/components/inklok/clock-button";
 import { StaffTimeEntryLog } from "@/components/inklok/staff-time-entry-log";
@@ -17,15 +19,19 @@ export default async function MijnInklokPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-10">
       <ClockButton
         initialClockIn={openEntry ? openEntry.clockIn.toISOString() : null}
         onClockIn={clockIn}
         onClockOut={clockOut}
       />
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Mijn registraties</h2>
+      <section className="flex flex-col gap-4">
+        <SectionHeader
+          icon={ClipboardList}
+          title="Mijn registraties"
+          subtitle="Je laatste in- en uitkloktijden"
+        />
         <StaffTimeEntryLog
           entries={recentEntries.map((e) => ({
             id: e.id,

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { TimeEntryList, type TimeEntryRow } from "./time-entry-list";
+import { StaffEntryTable } from "./staff-entry-table";
 
 export function StaffTimeEntryLog({
   entries,
@@ -30,7 +31,13 @@ export function StaffTimeEntryLog({
   return (
     <div className="flex flex-col gap-2">
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <TimeEntryList entries={entries} onSubmit={handleSubmit} />
+      {/* Telefoon: kaarten per registratie; breder scherm: ruime tabel. */}
+      <div className="md:hidden">
+        <TimeEntryList entries={entries} onSubmit={handleSubmit} />
+      </div>
+      <div className="hidden md:block">
+        <StaffEntryTable entries={entries} onSubmit={handleSubmit} />
+      </div>
     </div>
   );
 }
