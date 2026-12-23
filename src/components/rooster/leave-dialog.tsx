@@ -81,7 +81,7 @@ export function LeaveDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-3xl">
+      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-4xl">
         <form action={action} className="flex flex-col">
           {/* Kop: wie, welk soort en welke periode. */}
           <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-6 py-5 pr-14">
@@ -196,13 +196,13 @@ export function LeaveDialog({
 
           <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
             <div className="flex min-h-24 flex-col-reverse items-stretch gap-3 px-8 py-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 sm:flex-nowrap">
                 {multiDay && (
                   <Button
                     type="button"
                     variant="outline"
                     onClick={handleDeleteDay}
-                    className={cn(DANGER_BUTTON, "flex-1 sm:flex-none")}
+                    className={cn(DANGER_BUTTON, "flex-1 whitespace-nowrap sm:flex-none")}
                   >
                     <Trash2 data-icon="inline-start" />
                     Alleen {dayLabel} verwijderen
@@ -212,7 +212,7 @@ export function LeaveDialog({
                   type="button"
                   variant="outline"
                   onClick={handleDelete}
-                  className={cn(DANGER_BUTTON, "flex-1 sm:flex-none")}
+                  className={cn(DANGER_BUTTON, "flex-1 whitespace-nowrap sm:flex-none")}
                 >
                   <Trash2 data-icon="inline-start" />
                   {multiDay ? "Hele periode verwijderen" : `${typeLabel} verwijderen`}
