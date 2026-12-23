@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Repeat } from "lucide-react";
+import { Repeat, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   saveShift,
@@ -23,6 +23,11 @@ import {
 } from "@/app/(admin)/rooster/actions";
 import { formatTime, getWeekdayFullLabel, parseDateKey } from "@/lib/dates";
 import type { ShiftItem } from "./types";
+
+/** Alle knoppen onderin hebben dezelfde hoogte, afronding en lettergrootte. */
+const ACTION_BUTTON = "h-11 rounded-xl px-5 text-base font-semibold";
+const DANGER_BUTTON =
+  "h-11 rounded-xl border-destructive/30 bg-destructive/5 px-4 text-base font-semibold text-destructive hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive";
 
 export function ShiftDialog({
   open,
@@ -94,7 +99,7 @@ export function ShiftDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Alle vaste diensten verwijderen</DialogTitle>
+            <DialogTitle>Hele reeks verwijderen</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-4">
             <p className="text-sm text-muted-foreground">
@@ -115,7 +120,12 @@ export function ShiftDialog({
             </label>
           </div>
           <DialogFooter className="gap-2 sm:justify-between">
-            <Button type="button" variant="outline" onClick={() => setConfirmBulkDelete(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmBulkDelete(false)}
+              className={ACTION_BUTTON}
+            >
               Annuleren
             </Button>
             <Button
@@ -123,8 +133,9 @@ export function ShiftDialog({
               variant="destructive"
               disabled={!bulkDeleteChecked || bulkDeletePending}
               onClick={handleDeleteAllPermanent}
+              className={ACTION_BUTTON}
             >
-              {bulkDeletePending ? "Verwijderen…" : "Verwijderen"}
+              {bulkDeletePending ? "Verwijderen…" : "Hele reeks verwijderen"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -279,11 +290,17 @@ export function ShiftDialog({
             {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
           </div>
 
-          <DialogFooter className="flex-row items-center justify-between gap-3 border-t bg-muted/30 px-6 py-4 sm:flex-row">
+          <DialogFooter className="flex-col-reverse items-stretch gap-3 border-t bg-muted/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               {shift && (
                 <>
-                  <Button type="button" variant="outline" onClick={handleDelete} className="text-destructive">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleDelete}
+                    className={cn(DANGER_BUTTON, "flex-1 sm:flex-none")}
+                  >
+                    <Trash2 data-icon="inline-start" />
                     Verwijderen
                   </Button>
                   {shift.permanentShiftId && (
@@ -291,19 +308,29 @@ export function ShiftDialog({
                       type="button"
                       variant="outline"
                       onClick={() => setConfirmBulkDelete(true)}
-                      className="text-destructive"
+                      className={cn(DANGER_BUTTON, "flex-1 sm:flex-none")}
                     >
-                      Alle diensten verwijderen
+                      <Repeat data-icon="inline-start" />
+                      Hele reeks verwijderen
                     </Button>
                   )}
                 </>
               )}
             </div>
             <div className="flex items-center gap-2">
-              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className={cn(ACTION_BUTTON, "flex-1 bg-background sm:flex-none")}
+              >
                 Annuleren
               </Button>
-              <Button type="submit" disabled={pending} className="h-10 rounded-xl px-6 text-base font-semibold">
+              <Button
+                type="submit"
+                disabled={pending}
+                className={cn(ACTION_BUTTON, "min-w-32 flex-1 sm:flex-none")}
+              >
                 {pending ? "Opslaan…" : "Opslaan"}
               </Button>
             </div>
