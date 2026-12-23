@@ -2,12 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { formatDateWithYear, formatWeekRangeLabel, parseDateKey } from "@/lib/dates";
 import { ChevronRight, PartyPopper } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 export type PopupWorkshop = {
   id: string;
+  /** YYYY-MM-DD, om bij dagweergave alleen die dag te tonen. */
+  dateKey: string;
   name: string;
   /** Bv. "do 31 dec". */
   dateLabel: string;
@@ -18,8 +22,21 @@ export type PopupWorkshop = {
 
 /** Knop "Workshops!" naast de periode; opent een venster met de workshops van deze periode,
  * zonder de pagina te verlaten. */
-export function WorkshopsPopup({ workshops, periodLabel }: { workshops: PopupWorkshop[]; periodLabel: string }) {
+export function WorkshopsPopup({
+  workshops: all,
+  weekStartKey,
+}: {
+  workshops: PopupWorkshop[];
+  weekStartKey: string;
+}) {
   const [open, setOpen] = useState(false);
+  // Bij dagweergave (?dag=) alleen de workshops van die dag.
+  const dagParam = useSearchParams().get("dag");
+  const dayKey = dagParam && /^\d{4}-\d{2}-\d{2}$/.test(dagParam) ? dagParam : null;
+  const workshops = dayKey ? all.filter((w) => w.dateKey === dayKey) : all;
+  const periodLabel = dayKey
+    ? formatDateWithYear(parseDateKey(dayKey))
+    : formatWeekRangeLabel(parseDateKey(weekStartKey));
   if (workshops.length === 0) return null;
 
   return (

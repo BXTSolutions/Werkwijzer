@@ -1,9 +1,7 @@
 import { prisma } from "@/lib/db";
 import {
   addUTCDays,
-  formatDateWithYear,
   formatDayLabel,
-  formatWeekRangeLabel,
   getAmsterdamToday,
   getMonthShort,
   getWeekDays,
@@ -76,9 +74,9 @@ export default async function RoosterPage({
   const workshopList: PopupWorkshop[] = [];
   for (const w of workshops) {
     if (seen.has(w.id)) continue;
-    if (dayKey && toDateKey(w.date) !== dayKey) continue; // dagweergave: alleen die dag
     seen.add(w.id);
     workshopList.push({
+      dateKey: toDateKey(w.date),
       id: w.id,
       name: w.name,
       dateLabel: formatDayLabel(w.date),
@@ -99,14 +97,8 @@ export default async function RoosterPage({
       <WeekNav
         basePath="/rooster"
         weekStartKey={weekStartKey}
-        dayKey={dayKey}
         todayKey={toDateKey(today)}
-        afterLabel={
-          <WorkshopsPopup
-            workshops={workshopList}
-            periodLabel={dayKey ? formatDateWithYear(parseDateKey(dayKey)) : formatWeekRangeLabel(weekStart)}
-          />
-        }
+        afterLabel={<WorkshopsPopup workshops={workshopList} weekStartKey={weekStartKey} />}
       >
         <form action={publishWeek.bind(null, weekStartKey)} className="w-full sm:w-auto">
           <Button
@@ -121,7 +113,6 @@ export default async function RoosterPage({
 
       <RoosterGrid
         weekStartKey={weekStartKey}
-        onlyDayKey={dayKey}
         staff={withLastStaffAtBottom(staff).map((s) => ({
           id: s.id,
           name: s.name,

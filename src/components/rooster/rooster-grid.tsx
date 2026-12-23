@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import {
   getWeekDays,
@@ -18,18 +19,18 @@ import type { LeavePeriod, ShiftItem, StaffRow } from "./types";
 
 export function RoosterGrid({
   weekStartKey,
-  onlyDayKey = null,
   staff,
   shifts,
   leavePeriods = [],
 }: {
   weekStartKey: string;
-  /** Alleen deze dag tonen (dagweergave) in plaats van de hele week. */
-  onlyDayKey?: string | null;
   staff: StaffRow[];
   shifts: ShiftItem[];
   leavePeriods?: LeavePeriod[];
 }) {
+  // Dagweergave (?dag=) wordt direct in de browser omgezet; de weekgegevens zijn al geladen.
+  const dagParam = useSearchParams().get("dag");
+  const onlyDayKey = dagParam && /^\d{4}-\d{2}-\d{2}$/.test(dagParam) ? dagParam : null;
   const days = useMemo(() => {
     const week = getWeekDays(parseDateKey(weekStartKey));
     return onlyDayKey ? week.filter((day) => toDateKey(day) === onlyDayKey) : week;

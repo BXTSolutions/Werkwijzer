@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   formatDayLabel,
   getWeekDays,
@@ -16,18 +17,18 @@ import type { LeavePeriod, ShiftItem, StaffRow } from "./types";
 
 export function StaffWeekGrid({
   weekStartKey,
-  onlyDayKey = null,
   staff,
   shifts,
   leavePeriods = [],
 }: {
   weekStartKey: string;
-  /** Alleen deze dag tonen (dagweergave) in plaats van de hele week. */
-  onlyDayKey?: string | null;
   staff: StaffRow[];
   shifts: ShiftItem[];
   leavePeriods?: LeavePeriod[];
 }) {
+  // Dagweergave (?dag=) wordt direct in de browser omgezet; de weekgegevens zijn al geladen.
+  const dagParam = useSearchParams().get("dag");
+  const onlyDayKey = dagParam && /^\d{4}-\d{2}-\d{2}$/.test(dagParam) ? dagParam : null;
   const weekDays = getWeekDays(parseDateKey(weekStartKey));
   const days = onlyDayKey ? weekDays.filter((day) => toDateKey(day) === onlyDayKey) : weekDays;
   const [selectedShift, setSelectedShift] = useState<ShiftItem | null>(null);

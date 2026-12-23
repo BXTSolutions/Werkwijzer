@@ -48,13 +48,11 @@ export default async function MijnRoosterPage({
       <WeekNav
         basePath="/mijn-rooster"
         weekStartKey={weekStartKey}
-        dayKey={dayKey}
         todayKey={toDateKey(getAmsterdamToday())}
       />
 
       <StaffWeekGrid
         weekStartKey={weekStartKey}
-        onlyDayKey={dayKey}
         staff={withLastStaffAtBottom(staff).map((s) => ({ id: s.id, name: s.name, colorIndex: colorIndexes.get(s.id) ?? 0 }))}
         shifts={shifts.map((s) => ({
           id: s.id,

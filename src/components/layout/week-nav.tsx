@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -9,24 +9,27 @@ import {
   addUTCDays,
   formatDateWithYear,
   formatWeekRangeLabel,
+  getWeekStart,
   parseDateKey,
   toDateKey,
 } from "@/lib/dates";
 
-/** Bovenbalk van het rooster: periode groot in beeld, pijltjes, "Vandaag" en een uitschuifmenu
- * om te wisselen tussen de hele week en alleen vandaag. Zonder ?dag= toont het de hele week. */
+const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Bovenbalk van het rooster: periode groot in beeld, pijltjes en de knoppen Dag / Week.
+ *
+ * Wisselen tussen Dag en Week en bladeren van dag naar dag binnen de geladen week gebeurt direct
+ * in de browser (de gegevens van de hele week zijn al binnen), zonder de server te vragen.
+ * Alleen een andere week laden gaat via de server; die pagina's worden vooraf al geladen. */
 export function WeekNav({
   basePath,
   weekStartKey,
-  dayKey,
   todayKey,
   afterLabel,
   children,
 }: {
   basePath: string;
   weekStartKey: string;
-  /** Alleen deze dag tonen (dagweergave); null = hele week. */
-  dayKey: string | null;
   todayKey: string;
   /** Staat direct naast de periode (bv. de knop Workshops). */
   afterLabel?: React.ReactNode;
@@ -34,81 +37,110 @@ export function WeekNav({
   children?: React.ReactNode;
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  // De gekozen knop staat direct in beeld, ook als de pagina nog aan het laden is.
-  const [chosenMode, setChosenMode] = useState<"vandaag" | "week" | null>(null);
+  const searchParams = useSearchParams();
+  const dagParam = searchParams.get("dag");
+  const dayKey = dagParam && DATE_KEY.test(dagParam) ? dagParam : null;
+
   const weekStart = parseDateKey(weekStartKey);
+  const weekEndKey = toDateKey(addUTCDays(weekStart, 6));
+  const thisWeekKey = toDateKey(getWeekStart(parseDateKey(todayKey)));
+  const inLoadedWeek = (key: string) => key >= weekStartKey && key <= weekEndKey;
 
-  function href(params: Record<string, string>) {
-    const query = new URLSearchParams(params).toString();
-    return query ? `${basePath}?${query}` : basePath;
+  const weekHref = (key: string) => (key === thisWeekKey ? basePath : `${basePath}?week=${key}`);
+  const dayHref = (key: string) => `${basePath}?dag=${key}`;
+
+  /** Direct wisselen zonder server: alleen de adresbalk en de weergave passen mee. */
+  function showLocally(href: string) {
+    window.history.replaceState(null, "", href);
   }
 
-  function go(params: Record<string, string>) {
-    startTransition(() => router.push(href(params)));
+  function showDay(key: string) {
+    if (inLoadedWeek(key)) showLocally(dayHref(key));
+    else router.push(dayHref(key));
   }
 
-  // Alvast laden, zodat wisselen van weergave sneller gaat.
-  useEffect(() => {
-    router.prefetch(basePath);
-    router.prefetch(`${basePath}?dag=${todayKey}`);
-  }, [router, basePath, todayKey]);
-
-
-  function step(delta: -1 | 1) {
-    if (dayKey) {
-      go({ dag: toDateKey(addUTCDays(parseDateKey(dayKey), delta)) });
-    } else {
-      go({ week: toDateKey(addUTCDays(weekStart, delta * 7)) });
-    }
+  function stepDay(delta: -1 | 1) {
+    if (dayKey) showDay(toDateKey(addUTCDays(parseDateKey(dayKey), delta)));
   }
+
+  const prevWeekKey = toDateKey(addUTCDays(weekStart, -7));
+  const nextWeekKey = toDateKey(addUTCDays(weekStart, 7));
 
   const label = dayKey ? formatDateWithYear(parseDateKey(dayKey)) : formatWeekRangeLabel(weekStart);
-  const mode = pending && chosenMode ? chosenMode : dayKey ? "vandaag" : "week";
+  const mode = dayKey ? "dag" : "week";
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 [&_button]:text-base">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 lg:flex-nowrap">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 xl:grid xl:grid-cols-[1fr_auto_1fr] [&_button]:text-base">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 xl:flex-nowrap">
         <div className="flex h-11 items-center gap-2.5">
           <CalendarDays className="size-5 text-muted-foreground" />
           <span className="text-base font-semibold whitespace-nowrap">{label}</span>
         </div>
 
         <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon" className="size-11"
-            aria-label={dayKey ? "Vorige dag" : "Vorige week"}
-            onClick={() => step(-1)}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon" className="size-11"
-            aria-label={dayKey ? "Volgende dag" : "Volgende week"}
-            onClick={() => step(1)}
-          >
-            <ChevronRight className="size-5" />
-          </Button>
+          {dayKey ? (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-11"
+                aria-label="Vorige dag"
+                onClick={() => stepDay(-1)}
+              >
+                <ChevronLeft className="size-5" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-11"
+                aria-label="Volgende dag"
+                onClick={() => stepDay(1)}
+              >
+                <ChevronRight className="size-5" />
+              </Button>
+            </>
+          ) : (
+            <>
+              {/* Link met prefetch: de volgende en vorige week worden alvast geladen. */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-11"
+                nativeButton={false}
+                render={
+                  <Link href={weekHref(prevWeekKey)} prefetch aria-label="Vorige week">
+                    <ChevronLeft className="size-5" />
+                  </Link>
+                }
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-11"
+                nativeButton={false}
+                render={
+                  <Link href={weekHref(nextWeekKey)} prefetch aria-label="Volgende week">
+                    <ChevronRight className="size-5" />
+                  </Link>
+                }
+              />
+            </>
+          )}
         </div>
         {afterLabel}
       </div>
 
-      {/* Midden: Dag / Week als twee knoppen naast elkaar. */}
+      {/* Midden: Dag / Week; blijft op dezelfde plek, ook als links een knop bijkomt. */}
       <div
         role="radiogroup"
         aria-label="Weergave"
-        className={cn(
-          "inline-flex h-11 items-center gap-1 rounded-xl bg-muted p-1 transition-opacity sm:mx-auto",
-          pending && "opacity-70"
-        )}
+        className="inline-flex h-11 items-center gap-1 rounded-xl bg-muted p-1 sm:mx-auto"
       >
         {(
           [
-            { value: "vandaag", label: "Dag" },
+            { value: "dag", label: "Dag" },
             { value: "week", label: "Week" },
           ] as const
         ).map((option) => {
@@ -121,9 +153,12 @@ export function WeekNav({
               aria-checked={selected}
               onClick={() => {
                 if (selected) return;
-                setChosenMode(option.value);
-                if (option.value === "vandaag") go({ dag: todayKey });
-                else go({});
+                if (option.value === "dag") {
+                  // Vandaag als die in deze week valt, anders de eerste dag van de getoonde week.
+                  showDay(inLoadedWeek(todayKey) ? todayKey : weekStartKey);
+                } else {
+                  showLocally(weekHref(weekStartKey));
+                }
               }}
               className={cn(
                 "h-full min-w-24 rounded-lg px-5 text-base font-semibold transition-colors",
@@ -138,7 +173,7 @@ export function WeekNav({
         })}
       </div>
 
-      <div className="flex items-center">{children}</div>
+      <div className="flex items-center xl:justify-end">{children}</div>
     </div>
   );
 }
