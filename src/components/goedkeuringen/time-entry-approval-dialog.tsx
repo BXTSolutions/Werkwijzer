@@ -90,7 +90,7 @@ export function TimeEntryApprovalDialog({
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-xl">
-          <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-6 py-5 pr-14">
+          <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-4 py-4 sm:px-6 sm:py-5 pr-14">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
               <Trash2 className="size-6" />
             </span>
@@ -99,7 +99,7 @@ export function TimeEntryApprovalDialog({
               <p className="text-sm text-muted-foreground">{entry.employeeName}</p>
             </div>
           </DialogHeader>
-          <div className="flex flex-col gap-4 px-6 py-6">
+          <div className="flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
             <p className="text-sm text-muted-foreground">
               Deze registratie wordt volledig verwijderd en verdwijnt ook bij {entry.employeeName}{" "}
               uit het overzicht bij Inklokken.
@@ -114,7 +114,7 @@ export function TimeEntryApprovalDialog({
             </label>
           </div>
           <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
-            <div className="flex min-h-24 items-center justify-between gap-3 px-8 py-6">
+            <div className="flex sm:min-h-24 items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
               <Button
                 type="button"
                 variant="outline"
@@ -146,7 +146,7 @@ export function TimeEntryApprovalDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-3xl">
         {/* Kop: wie en welke dag, met het gewerkte totaal rechts. */}
-        <DialogHeader className="flex-row items-center justify-between gap-4 border-b bg-muted/40 px-6 py-5 pr-14">
+        <DialogHeader className="flex-row items-center justify-between gap-4 border-b bg-muted/40 px-4 py-4 sm:px-6 sm:py-5 pr-14">
           <div className="flex min-w-0 items-center gap-4">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <ClipboardCheck className="size-6" />
@@ -166,7 +166,7 @@ export function TimeEntryApprovalDialog({
           </div>
         </DialogHeader>
 
-        <div className="flex flex-col gap-6 px-6 py-6">
+        <div className="flex flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6">
           {/* Ingeklokt, uitgeklokt en gepland van links naar rechts. */}
           <div className={cn("grid grid-cols-1 gap-3", hasPlanned ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
             <div className={stat}>
@@ -259,7 +259,7 @@ export function TimeEntryApprovalDialog({
         </div>
 
         <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
-          <div className="flex min-h-24 flex-col-reverse items-stretch gap-3 px-8 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex sm:min-h-24 flex-col-reverse items-stretch gap-3 px-4 py-4 sm:px-8 sm:py-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="outline"

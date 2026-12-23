@@ -33,7 +33,29 @@ export function StaffOverview({ staff }: { staff: StaffRow[] }) {
           Nog geen medewerkers toegevoegd.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border bg-card">
+        <>
+        {/* Telefoon: compacte lijst. */}
+        <div className="flex flex-col gap-2 md:hidden">
+          {staff.map((member) => (
+            <button
+              key={member.id}
+              type="button"
+              onClick={() => setSelectedId(member.id)}
+              className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2.5 text-left transition-colors active:bg-primary/5"
+            >
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="truncate text-sm font-semibold">{member.name}</span>
+                <span className="truncate text-xs text-muted-foreground">{member.email}</span>
+                <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <ContractPill type={member.contractType} />
+                  <StatusPill member={member} />
+                </span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+            </button>
+          ))}
+        </div>
+        <div className="hidden overflow-x-auto rounded-2xl border bg-card md:block">
           <table className="w-full min-w-[56rem] border-collapse">
             <thead>
               <tr className="border-b bg-muted/40">
@@ -67,6 +89,7 @@ export function StaffOverview({ staff }: { staff: StaffRow[] }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {selected && (

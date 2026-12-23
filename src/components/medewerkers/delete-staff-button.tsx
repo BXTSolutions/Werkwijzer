@@ -50,13 +50,13 @@ export function DeleteStaffButton({ userId, name }: { userId: string; name: stri
         }}
       >
         <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-xl">
-          <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-6 py-5 pr-14">
+          <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-4 py-4 sm:px-6 sm:py-5 pr-14">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
               <Trash2 className="size-6" />
             </span>
             <DialogTitle className="text-xl font-semibold tracking-tight">Medewerker verwijderen</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col gap-4 px-6 py-6">
+          <div className="flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
             <p className="text-sm text-muted-foreground">
               Dit verwijdert {name} volledig, inclusief het account en alle beschikbaarheids-,
               verlof- en ziekmeldingen. Diensten die al zijn ingepland blijven staan, maar
@@ -72,7 +72,7 @@ export function DeleteStaffButton({ userId, name }: { userId: string; name: stri
             </label>
           </div>
           <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
-            <div className="flex min-h-24 items-center justify-between gap-3 px-8 py-6">
+            <div className="flex sm:min-h-24 items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
               <Button
                 type="button"
                 variant="outline"

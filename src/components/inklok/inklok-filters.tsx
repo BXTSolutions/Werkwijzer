@@ -84,10 +84,10 @@ export function InklokFilters({
   const QUICK = "h-10 rounded-xl px-4 text-base font-semibold";
 
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-5">
+    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-4 sm:p-5">
       {/* Filters verdeeld over de balk: week, medewerker en periode. */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr_1fr]">
-        <div className="flex min-w-0 flex-col gap-2">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-[1.3fr_1fr_1fr_1fr]">
+        <div className="col-span-2 flex min-w-0 flex-col gap-2 md:col-span-1">
           <Label className="text-sm font-semibold">Week</Label>
           <div className="flex h-11 items-center justify-between gap-1 rounded-xl border bg-background px-1">
             <Button
@@ -117,7 +117,7 @@ export function InklokFilters({
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="col-span-2 flex min-w-0 flex-col gap-2 md:col-span-1">
           <Label htmlFor="filterStaff" className="text-sm font-semibold">
             Medewerker
           </Label>

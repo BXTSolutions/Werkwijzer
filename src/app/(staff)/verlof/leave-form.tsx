@@ -24,7 +24,7 @@ export function LeaveForm() {
     <form action={action} className="overflow-hidden rounded-2xl border bg-card">
       <input type="hidden" name="type" value={type} />
 
-      <div className="flex items-center gap-4 border-b bg-muted/40 px-6 py-5">
+      <div className="flex items-center gap-4 border-b bg-muted/40 px-4 py-4 sm:px-6 sm:py-5">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <CalendarPlus className="size-6" />
         </span>
@@ -34,10 +34,10 @@ export function LeaveForm() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 px-6 py-6">
+      <div className="flex flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6">
         {/* Type en datums van links naar rechts. */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="flex min-w-0 flex-col gap-2">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          <div className="col-span-2 flex min-w-0 flex-col gap-2 md:col-span-1">
             <span className="text-sm font-semibold">Type</span>
             <div role="radiogroup" aria-label="Type" className="grid h-12 grid-cols-2 gap-1 rounded-xl bg-muted p-1">
               {TYPES.map((option) => {
@@ -77,7 +77,7 @@ export function LeaveForm() {
         </div>
 
         {/* Tijden (optioneel) en toelichting. */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
           <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="startTime" className="text-sm font-semibold">
               Begintijd <span className="font-normal text-muted-foreground">(optioneel)</span>
@@ -90,7 +90,7 @@ export function LeaveForm() {
             </Label>
             <Input id="endTime" name="endTime" type="time" className={FIELD} />
           </div>
-          <p className="text-sm text-muted-foreground md:self-end md:pb-3">
+          <p className="col-span-2 text-sm text-muted-foreground md:col-span-1 md:self-end md:pb-3">
             Laat de tijden leeg voor een hele dag. Vul ze alleen in als het om een deel van de dag gaat.
           </p>
         </div>
@@ -103,12 +103,12 @@ export function LeaveForm() {
             id="reason"
             name="reason"
             placeholder="Bijvoorbeeld: vakantie, tentamen, afspraak…"
-            className="min-h-24 rounded-xl px-4 py-3 text-base"
+            className="sm:min-h-24 rounded-xl px-4 py-3 text-base"
           />
         </div>
       </div>
 
-      <div className="flex min-h-24 flex-col-reverse items-stretch gap-3 border-t bg-muted/40 px-8 py-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex sm:min-h-24 flex-col-reverse items-stretch gap-3 border-t bg-muted/40 px-4 py-4 sm:px-8 sm:py-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm">
           {state?.error && <p className="text-destructive">{state.error}</p>}
           {state?.success && <p className="font-medium text-emerald-600">Aanvraag ingediend.</p>}

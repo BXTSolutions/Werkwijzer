@@ -65,10 +65,10 @@ export function UrenFilters({ staff }: { staff: { id: string; name: string }[] }
   const FIELD = "h-11 rounded-xl px-4 text-base font-medium";
 
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-5">
+    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-4 sm:p-5">
       {/* Filters verdeeld over de balk: medewerker en periode. */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="flex min-w-0 flex-col gap-2">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        <div className="col-span-2 flex min-w-0 flex-col gap-2 md:col-span-1">
           <Label htmlFor="urenStaff" className="text-sm font-semibold">
             Medewerker
           </Label>

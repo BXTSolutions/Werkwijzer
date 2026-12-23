@@ -84,7 +84,7 @@ export function LeaveDialog({
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-4xl">
         <form action={action} className="flex flex-col">
           {/* Kop: wie, welk soort en welke periode. */}
-          <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-6 py-5 pr-14">
+          <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-4 py-4 sm:px-6 sm:py-5 pr-14">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
               <CalendarOff className="size-6" />
             </span>
@@ -98,7 +98,7 @@ export function LeaveDialog({
             </div>
           </DialogHeader>
 
-          <div className="flex flex-col gap-6 px-6 py-6">
+          <div className="flex flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6">
             {/* Type en datums van links naar rechts. */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="flex min-w-0 flex-col gap-2">
@@ -187,7 +187,7 @@ export function LeaveDialog({
                 name="reason"
                 defaultValue={leave.reason ?? ""}
                 placeholder="Bijvoorbeeld: vakantie, ziekte…"
-                className="min-h-24 rounded-xl px-4 py-3 text-base"
+                className="sm:min-h-24 rounded-xl px-4 py-3 text-base"
               />
             </div>
 
@@ -195,7 +195,7 @@ export function LeaveDialog({
           </div>
 
           <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
-            <div className="flex min-h-24 flex-col-reverse items-stretch gap-3 px-8 py-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex sm:min-h-24 flex-col-reverse items-stretch gap-3 px-4 py-4 sm:px-8 sm:py-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap gap-2 sm:flex-nowrap">
                 {multiDay && (
                   <Button

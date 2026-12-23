@@ -131,6 +131,18 @@
   /* Alles in de app is in rem opgebouwd, dus met dit percentage zoomen we het hele
    * programma iets uit (meer ruimte, meer informatie in beeld). Op heel grote
    * schermen schalen we weer mee, zodat het niet klein in beeld staat. */
+  /* Telefoon: alles in rem, dus een kleinere basis maakt de hele app compacter. */
+  @media (max-width: 767px) {
+    html {
+      font-size: 81.25%;
+    }
+    /* Minimaal 16px in invoervelden, anders zoomt iOS Safari in bij het typen. */
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
   @media (min-width: 768px) {
     html {
       font-size: 87.5%;

@@ -42,7 +42,7 @@ export default async function MijnUrenPage({
 
       <PeriodFilter />
 
-      <div className="flex items-center justify-between rounded-2xl border bg-card px-6 py-5">
+      <div className="flex items-center justify-between rounded-2xl border bg-card px-4 py-4 sm:px-6 sm:py-5">
         <span className="text-base text-muted-foreground">Totaal gewerkt</span>
         <span className="text-3xl font-semibold tracking-tight">{formatDuration(totalHours)}</span>
       </div>

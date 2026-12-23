@@ -56,7 +56,7 @@ export function WorkshopsPopup({
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-lg">
-          <DialogHeader className="flex-row items-center gap-3 border-b bg-muted/40 px-6 py-5 pr-14">
+          <DialogHeader className="flex-row items-center gap-3 border-b bg-muted/40 px-4 py-4 sm:px-6 sm:py-5 pr-14">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
               <PartyPopper className="size-6" />
             </span>
@@ -68,7 +68,7 @@ export function WorkshopsPopup({
             </div>
           </DialogHeader>
 
-          <ul className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto px-6 py-5">
+          <ul className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
             {workshops.map((workshop) => (
               <li key={workshop.id}>
                 <Link
@@ -98,7 +98,7 @@ export function WorkshopsPopup({
           </ul>
 
           <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
-            <div className="flex min-h-20 items-center justify-end px-8 py-5">
+            <div className="flex sm:min-h-20 items-center justify-end px-4 py-4 sm:px-8 sm:py-5">
               <Button
                 type="button"
                 variant="outline"

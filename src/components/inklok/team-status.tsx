@@ -14,21 +14,21 @@ export function TeamStatus({ staff }: { staff: TeamStatusRow[] }) {
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {staff.map((member) => {
         const active = member.openSince !== null;
         return (
           <div
             key={member.id}
             className={cn(
-              "flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-colors",
+              "flex items-center justify-between gap-3 rounded-xl border px-3 py-2 sm:rounded-2xl sm:px-5 sm:py-4 transition-colors",
               active ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/30 dark:bg-emerald-500/10" : "bg-card"
             )}
           >
             <span className="truncate text-base font-semibold">{member.name}</span>
             <span
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1 text-sm font-medium",
+                "inline-flex shrink-0 items-center gap-2 rounded-full px-2.5 py-0.5 text-xs font-medium sm:px-3 sm:py-1 sm:text-sm",
                 active
                   ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200"
                   : "bg-muted text-muted-foreground"

@@ -75,7 +75,7 @@ export function PackErrorDialog({
         <form action={action} className="flex flex-col">
           <input type="hidden" name="userId" value={userId} />
 
-          <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-6 py-5 pr-14">
+          <DialogHeader className="flex-row items-center gap-4 border-b bg-muted/40 px-4 py-4 sm:px-6 sm:py-5 pr-14">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <PackageX className="size-6" />
             </span>
@@ -89,7 +89,7 @@ export function PackErrorDialog({
             </div>
           </DialogHeader>
 
-          <div className="flex flex-col gap-6 px-6 py-6">
+          <div className="flex flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6">
             {/* Student en datum van links naar rechts. */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex min-w-0 flex-col gap-2">
@@ -145,7 +145,7 @@ export function PackErrorDialog({
           </div>
 
           <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
-            <div className="flex min-h-24 flex-col-reverse items-stretch gap-3 px-8 py-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex sm:min-h-24 flex-col-reverse items-stretch gap-3 px-4 py-4 sm:px-8 sm:py-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 {packError && (
                   <Button

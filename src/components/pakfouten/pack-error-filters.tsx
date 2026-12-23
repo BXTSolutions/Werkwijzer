@@ -47,7 +47,7 @@ export function PackErrorFilters({
   const hasFilters = Boolean(searchParams.get("periode") || searchParams.get("start") || searchParams.get("userId"));
 
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-5">
+    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-4 sm:p-5">
       <div className={cn("grid gap-4", staff ? "md:grid-cols-[1.2fr_1fr_1fr]" : "md:grid-cols-[1.2fr_1fr]")}>
         <div className="flex min-w-0 flex-col gap-2">
           <Label className="text-sm font-semibold">{mode === "week" ? "Week" : "Maand"}</Label>

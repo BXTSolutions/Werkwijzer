@@ -153,7 +153,7 @@ export function ShiftDialog({
           {permanent && canMakePermanent && <input type="hidden" name="permanent" value="on" />}
 
           {/* Kop: wie en welke dag, met de totale duur rechts. */}
-          <DialogHeader className="flex-row items-center justify-between gap-4 border-b bg-muted/40 px-6 py-5 pr-14">
+          <DialogHeader className="flex-row items-center justify-between gap-4 border-b bg-muted/40 px-4 py-4 sm:px-6 sm:py-5 pr-14">
             <div className="flex min-w-0 flex-col gap-0.5">
               <DialogTitle className="text-xl font-semibold tracking-tight">
                 {shift ? "Dienst bewerken" : "Dienst toevoegen"}
@@ -170,7 +170,7 @@ export function ShiftDialog({
             </div>
           </DialogHeader>
 
-          <div className="flex flex-col gap-6 px-6 py-6">
+          <div className="flex flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6">
             {/* Tijden van links naar rechts. */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="flex min-w-0 flex-col gap-2">
@@ -291,7 +291,7 @@ export function ShiftDialog({
           </div>
 
           <DialogFooter className="m-0 block rounded-none border-t bg-muted/40 p-0">
-            <div className="flex min-h-24 flex-col-reverse items-stretch gap-3 px-8 py-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex sm:min-h-24 flex-col-reverse items-stretch gap-3 px-4 py-4 sm:px-8 sm:py-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               {shift && (
                 <>

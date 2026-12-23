@@ -58,14 +58,23 @@ export function TimeEntryList({
               key={entry.id}
               onClick={onSelect ? () => onSelect(entry) : undefined}
               className={cn(
-                "flex flex-col gap-3 rounded-2xl border bg-card p-4",
+                "flex flex-col gap-1.5 rounded-xl border bg-card px-3 py-2.5",
                 onSelect && "cursor-pointer"
               )}
             >
-              {showEmployee && <p className="text-sm font-medium">{entry.employeeName}</p>}
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium">{formatClockDayLabel(clockIn)}</span>
-                <span className="flex items-center gap-1.5 text-muted-foreground">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-sm font-semibold">
+                  {showEmployee ? entry.employeeName : formatClockDayLabel(clockIn)}
+                </p>
+                {showStatus && entry.status && (
+                  <Badge variant={entry.status === "APPROVED" ? "default" : "secondary"} className="shrink-0">
+                    {STATUS_LABEL[entry.status]}
+                  </Badge>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span className="tabular-nums">
+                  {showEmployee && <>{formatClockDayLabel(clockIn)} · </>}
                   {clockOut ? (
                     <>
                       {formatClockTime(clockIn)} - {formatClockTime(clockOut)}
@@ -76,30 +85,21 @@ export function TimeEntryList({
                     </>
                   )}
                 </span>
+                <span className="shrink-0 font-medium text-foreground">
+                  {clockOut ? formatDuration(durationHours(clockIn, clockOut)) : "—"}
+                </span>
               </div>
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>Duur</span>
-                <span>{clockOut ? formatDuration(durationHours(clockIn, clockOut)) : "—"}</span>
-              </div>
-
-              {showStatus && entry.status && (
-                <div className="flex flex-col gap-0.5">
-                  <Badge variant={entry.status === "APPROVED" ? "default" : "secondary"} className="self-start">
-                    {STATUS_LABEL[entry.status]}
-                  </Badge>
-                  {entry.status === "APPROVED" && !!entry.correctionMinutes && (
-                    <span className="text-xs text-muted-foreground">
-                      Correctie: {entry.correctionMinutes > 0 ? "+" : ""}
-                      {entry.correctionMinutes} min
-                    </span>
-                  )}
-                </div>
+              {showStatus && entry.status === "APPROVED" && !!entry.correctionMinutes && (
+                <span className="text-xs text-muted-foreground">
+                  Correctie: {entry.correctionMinutes > 0 ? "+" : ""}
+                  {entry.correctionMinutes} min
+                </span>
               )}
 
               {!entry.status && clockOut && onSubmit && (
                 <Button
                   type="button"
-                  className="h-11 w-full rounded-xl text-base font-semibold"
+                  className="h-9 w-full rounded-lg text-sm font-semibold"
                   onClick={(e) => {
                     e.stopPropagation();
                     onSubmit(entry.id);

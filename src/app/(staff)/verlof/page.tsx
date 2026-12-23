@@ -50,7 +50,7 @@ export default async function VerlofPage() {
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {requests.map((request) => (
-              <div key={request.id} className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+              <div key={request.id} className="flex flex-col gap-4 rounded-2xl border bg-card p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="text-lg font-semibold">{TYPE_LABEL[request.type]}</span>
