@@ -7,7 +7,7 @@ import { formatClockDayLabel, formatClockTime } from "@/lib/dates";
 import { durationHours, formatDuration } from "@/lib/hours";
 import { TimeEntryApprovalDialog, type PendingTimeEntry } from "./time-entry-approval-dialog";
 
-/** Ingediende tijden als kaarten, twee naast elkaar. */
+/** Ingediende tijden als kaarten, drie naast elkaar. */
 export function TimeEntryApprovalList({
   entries,
   onApprove,
@@ -26,28 +26,28 @@ export function TimeEntryApprovalList({
   const router = useRouter();
 
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {entries.map((entry) => {
         const clockIn = new Date(entry.clockIn);
         const clockOut = new Date(entry.clockOut);
         return (
-          <div key={entry.id} className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+          <div key={entry.id} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="truncate text-lg font-semibold">{entry.employeeName}</span>
+                <span className="truncate text-base font-semibold">{entry.employeeName}</span>
                 <span className="text-sm text-muted-foreground">{formatClockDayLabel(clockIn)}</span>
               </div>
-              <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+              <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
                 {formatDuration(durationHours(clockIn, clockOut))}
               </span>
             </div>
-            <div className="flex items-center justify-between rounded-xl bg-muted/50 px-4 py-3 text-base">
+            <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm">
               <span className="text-muted-foreground">Ingeklokt</span>
               <span className="font-semibold tabular-nums">
                 {formatClockTime(clockIn)} - {formatClockTime(clockOut)}
               </span>
             </div>
-            <Button onClick={() => setSelected(entry)} className="h-11 rounded-xl text-base font-semibold">
+            <Button onClick={() => setSelected(entry)} className="h-9 rounded-lg text-sm font-semibold">
               Beoordelen
             </Button>
           </div>

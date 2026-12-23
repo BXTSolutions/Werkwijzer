@@ -13,7 +13,7 @@ export function ApprovalButtons({
   onReject: () => Promise<void>;
 }) {
   const [isPending, startTransition] = useTransition();
-  const base = "h-11 flex-1 rounded-xl text-base font-semibold";
+  const base = "h-9 flex-1 rounded-lg text-sm font-semibold";
 
   return (
     <div className="flex gap-2">

@@ -94,12 +94,12 @@ export async function GoedkeuringenSection() {
       {leaveRequests.length > 0 && (
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">Verlofaanvragen</h3>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {leaveRequests.map((request) => (
-              <div key={request.id} className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+              <div key={request.id} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate text-lg font-semibold">{request.user.name}</span>
+                    <span className="truncate text-base font-semibold">{request.user.name}</span>
                     <span className="text-sm text-muted-foreground">
                       {formatLeaveRangeLabel(
                         request.startDate,
@@ -109,12 +109,12 @@ export async function GoedkeuringenSection() {
                       )}
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+                  <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
                     {TYPE_LABEL[request.type]}
                   </span>
                 </div>
                 {request.reason && (
-                  <p className="rounded-xl bg-muted/50 px-4 py-3 text-base text-muted-foreground">
+                  <p className="rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
                     {request.reason}
                   </p>
                 )}
