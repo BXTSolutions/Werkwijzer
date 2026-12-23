@@ -96,7 +96,7 @@ export function PackErrorDialog({
                 <Label htmlFor="packErrorUser" className="text-sm font-semibold">
                   Student
                 </Label>
-                <Select value={userId || undefined} onValueChange={(value) => setUserId(value ?? "")}>
+                <Select value={userId || null} onValueChange={(value) => setUserId(value ?? "")}>
                   <SelectTrigger id="packErrorUser" className={cn(FIELD, "w-full data-[size=default]:h-12")}>
                     <SelectValue placeholder="Kies een student">
                       {() => staff.find((s) => s.id === userId)?.name ?? "Kies een student"}
