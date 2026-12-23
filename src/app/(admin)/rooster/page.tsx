@@ -84,7 +84,7 @@ export default async function RoosterPage({
           todayKey={toDateKey(today)}
         />
         <form action={publishWeek.bind(null, weekStartKey)}>
-          <Button type="submit" disabled={!hasDraft} className="h-11 w-full px-6 text-lg font-semibold sm:w-auto">
+          <Button type="submit" disabled={!hasDraft} className="w-full sm:w-auto">
             {hasDraft ? "Publiceren" : "Gepubliceerd"}
           </Button>
         </form>
