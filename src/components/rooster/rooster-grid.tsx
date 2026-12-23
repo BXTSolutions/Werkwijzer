@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import {
   getWeekDays,
-  getWeekdayShort,
+  getWeekdayFullLabel,
   isToday,
   parseDateKey,
   toDateKey,
@@ -67,7 +67,7 @@ export function RoosterGrid({
     <div className="overflow-hidden rounded-xl border bg-card">
       {/* Mobiel: dagkiezer + Ã©Ã©n dag als lijst, zodat er niet gescrold hoeft te worden. */}
       <div className="md:hidden">
-        <div className="flex gap-1 overflow-x-auto border-b p-2">
+        <div className="flex gap-0 border-b p-1">
           {days.map((day, index) => {
             const active = index === mobileDayIndex;
             const today = isToday(day);
@@ -77,7 +77,7 @@ export function RoosterGrid({
                 type="button"
                 onClick={() => setMobileDayIndex(index)}
                 className={cn(
-                  "flex shrink-0 flex-col items-center rounded-lg px-2.5 py-1 text-center",
+                  "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-0 py-2 text-center",
                   active
                     ? "bg-primary text-primary-foreground"
                     : today
@@ -85,8 +85,8 @@ export function RoosterGrid({
                       : "text-muted-foreground hover:bg-accent"
                 )}
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wide">
-                  {getWeekdayShort(day)}
+                <span className="text-[9px] font-medium tracking-tight">
+                  {getWeekdayFullLabel(day).toLowerCase()}
                 </span>
                 <span className="text-sm font-semibold leading-tight">{day.getUTCDate()}</span>
               </button>

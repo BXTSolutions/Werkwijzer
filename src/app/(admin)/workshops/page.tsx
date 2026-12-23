@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { prisma } from "@/lib/db";
-import { formatDateWithYear, getAmsterdamToday, getMonthShort } from "@/lib/dates";
+import { formatDateWithYear, getAmsterdamToday, getMonthShort, toDateKey } from "@/lib/dates";
+import { MonthFilter } from "@/components/workshops/month-filter";
 import { WorkshopAddDialog } from "@/components/workshops/workshop-add-dialog";
 import { WorkshopStatusBadges } from "@/components/workshops/status-badges";
 import { formatWorkshopTime, type WorkshopStatus } from "@/components/workshops/types";
@@ -68,7 +69,23 @@ function Section({ title, count, children }: { title: string; count: number; chi
   );
 }
 
-export default async function WorkshopsPage() {
+const MONTH_NAMES = [
+  "januari", "februari", "maart", "april", "mei", "juni",
+  "juli", "augustus", "september", "oktober", "november", "december",
+];
+
+/** "2026-12" -> "december 2026". */
+function monthLabel(key: string) {
+  const [year, month] = key.split("-");
+  return `${MONTH_NAMES[Number(month) - 1]} ${year}`;
+}
+
+export default async function WorkshopsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ maand?: string }>;
+}) {
+  const { maand } = await searchParams;
   const today = getAmsterdamToday();
   const workshops = await prisma.workshop.findMany({
     select: {
@@ -84,16 +101,37 @@ export default async function WorkshopsPage() {
     orderBy: [{ date: "asc" }, { createdAt: "asc" }],
   });
 
-  const upcoming = workshops.filter((w) => w.date >= today);
-  const past = workshops.filter((w) => w.date < today).reverse();
+  // Maandfilter: alle maanden waarin een workshop staat, op volgorde.
+  const monthKeys = [...new Set(workshops.map((w) => toDateKey(w.date).slice(0, 7)))].sort();
+  const activeMonth = maand && monthKeys.includes(maand) ? maand : null;
+  const visible = activeMonth
+    ? workshops.filter((w) => toDateKey(w.date).startsWith(activeMonth))
+    : workshops;
+
+  const upcoming = visible.filter((w) => w.date >= today);
+  const past = visible.filter((w) => w.date < today).reverse();
+
 
   return (
     <div className="flex flex-col gap-6">
       <WorkshopAddDialog />
 
+      {monthKeys.length > 1 && (
+        <MonthFilter
+          active={activeMonth}
+          months={monthKeys.map((key) => ({ key, label: monthLabel(key) }))}
+        />
+      )}
+
       {workshops.length === 0 && (
         <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
           Er zijn nog geen workshops toegevoegd.
+        </div>
+      )}
+
+      {workshops.length > 0 && visible.length === 0 && (
+        <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+          Geen workshops in deze maand.
         </div>
       )}
 

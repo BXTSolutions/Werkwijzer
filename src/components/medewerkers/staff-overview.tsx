@@ -18,7 +18,7 @@ export function StaffOverview({ staff }: { staff: StaffRow[] }) {
   const head = "px-5 py-3.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase";
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 sm:gap-5">
       <SectionHeader
         icon={Users}
         title="Medewerkers"

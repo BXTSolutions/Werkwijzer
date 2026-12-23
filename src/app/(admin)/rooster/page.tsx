@@ -15,6 +15,7 @@ import { withLastStaffAtBottom } from "@/lib/staff-order";
 import { RoosterGrid } from "@/components/rooster/rooster-grid";
 import { WorkshopsPopup, type PopupWorkshop } from "@/components/workshops/workshops-popup";
 import { formatWorkshopTime } from "@/components/workshops/types";
+import { CheckCircle2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WeekNav } from "@/components/layout/week-nav";
 import { CurrentWeekGuard } from "@/components/layout/current-week-guard";
@@ -100,14 +101,22 @@ export default async function RoosterPage({
         todayKey={toDateKey(today)}
         afterLabel={<WorkshopsPopup workshops={workshopList} weekStartKey={weekStartKey} />}
       >
-        <form action={publishWeek.bind(null, weekStartKey)} className="w-full sm:w-auto">
-          <Button
-            type="submit"
-            disabled={!hasDraft}
-            className="h-11 w-full rounded-xl px-6 text-base font-semibold sm:w-auto"
-          >
-            {hasDraft ? "Publiceren" : "Gepubliceerd"}
-          </Button>
+        <form action={publishWeek.bind(null, weekStartKey)}>
+          {hasDraft ? (
+            <Button
+              type="submit"
+              variant="outline"
+              className="h-9 gap-1.5 rounded-lg border-amber-300 bg-amber-50 px-3.5 text-sm! font-semibold text-amber-900 hover:bg-amber-100 hover:text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+            >
+              <Send className="size-3.5" />
+              Publiceren
+            </Button>
+          ) : (
+            <span className="inline-flex h-9 items-center gap-1.5 px-1 text-sm font-medium text-muted-foreground">
+              <CheckCircle2 className="size-4 text-emerald-500" />
+              Gepubliceerd
+            </span>
+          )}
         </form>
       </WeekNav>
 
